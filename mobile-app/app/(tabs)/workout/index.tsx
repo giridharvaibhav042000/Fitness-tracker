@@ -5,13 +5,17 @@ import { useWorkoutMode } from '../../../src/hooks/useWorkoutMode'
 import { useWorkoutPlan } from '../../../src/hooks/useWorkoutPlan'
 import { WORKOUT_MODES, MODE_LABELS } from '../../../src/data/programs'
 import { GOALS, GOAL_META } from '../../../src/data/variations'
-import { DAY_ORDER, DAY_LABELS } from '../../../src/data/workouts'
+import { DAY_LABELS } from '../../../src/data/workouts'
+import { SPLITS, SPLIT_META, isSplitRestDay } from '../../../src/data/splits'
+import { useWorkoutSplit } from '../../../src/hooks/useWorkoutSplit'
 
-const DAYS = [...DAY_ORDER, 'sunday']
+const WEEK_DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+const META = SPLIT_META as Record<string, any>
 
 export default function WorkoutScreen() {
   const { mode, applyMode } = useWorkoutMode()
   const { goal, setGoal, weekIndex, modifier } = useWorkoutPlan()
+  const { split } = useWorkoutSplit()
 
   return (
     <SafeAreaView className="flex-1 bg-bg">
@@ -52,23 +56,34 @@ export default function WorkoutScreen() {
         </ScrollView>
 
         {/* Day buttons */}
-        <Text className="text-soft font-body text-xs uppercase mb-2">Days</Text>
-        {DAYS.map(day => (
-          <TouchableOpacity key={day} onPress={() => router.push(`/(tabs)/workout/${day}` as any)}
-            className="bg-card border border-border rounded-xl p-4 mb-2 flex-row justify-between items-center">
-            <View>
-              <Text className="text-text font-display text-sm capitalize">{day}</Text>
-              {DAY_LABELS[day as keyof typeof DAY_LABELS] && (
-                <Text className="text-soft font-body text-xs">{DAY_LABELS[day as keyof typeof DAY_LABELS]}</Text>
-              )}
-              {day === 'sunday' && <Text className="text-soft font-body text-xs">Rest Day</Text>}
-            </View>
-            <Text className="text-muted font-body text-lg">›</Text>
-          </TouchableOpacity>
-        ))}
+        <Text className="text-soft font-body text-xs uppercase mb-2">
+          Days · {META[split]?.label ?? 'Full Body'}
+        </Text>
+        {WEEK_DAYS.map(day => {
+          const label = split === SPLITS.FULL_BODY
+            ? DAY_LABELS[day as keyof typeof DAY_LABELS]
+            : META[split]?.dayLabels?.[day]
+          const isRest = isSplitRestDay(split, day)
+          return (
+            <TouchableOpacity key={day} onPress={() => router.push(`/(tabs)/workout/${day}` as any)}
+              className="bg-card border border-border rounded-xl p-4 mb-2 flex-row justify-between items-center">
+              <View>
+                <Text className="text-text font-display text-sm capitalize">{day}</Text>
+                {label && (
+                  <Text className={`font-body text-xs ${isRest ? 'text-muted italic' : 'text-soft'}`}>{label}</Text>
+                )}
+              </View>
+              <Text className="text-muted font-body text-lg">›</Text>
+            </TouchableOpacity>
+          )
+        })}
 
         {/* Sub-screen links */}
         <View style={{ flexDirection: 'row', gap: 12, marginTop: 16 }}>
+          <TouchableOpacity onPress={() => router.push('/(tabs)/workout/programs' as any)}
+            className="flex-1 bg-card border border-border rounded-xl py-3 items-center">
+            <Text className="text-text font-display text-sm">🏋️ Programs</Text>
+          </TouchableOpacity>
           <TouchableOpacity onPress={() => router.push('/(tabs)/workout/week-plan' as any)}
             className="flex-1 bg-card border border-border rounded-xl py-3 items-center">
             <Text className="text-text font-display text-sm">📅 Week Plan</Text>
