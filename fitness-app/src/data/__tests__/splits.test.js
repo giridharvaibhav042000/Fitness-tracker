@@ -55,17 +55,27 @@ describe('musclewiki_5day split', () => {
     expect(data.sunday.cali).toEqual([])
   })
 
-  test('tuesday through saturday each have 6 gym exercises', () => {
+  test('tuesday through saturday each have at least the 6 MuscleWiki-screenshot exercises', () => {
     const data = SPLIT_DATA[SPLITS.MUSCLEWIKI]
     for (const day of ['tuesday', 'wednesday', 'thursday', 'friday', 'saturday']) {
-      expect(data[day].gym.length).toBe(6)
+      expect(data[day].gym.length).toBeGreaterThanOrEqual(6)
     }
   })
 
-  test('tuesday starts with Barbell Bench Press and saturday ends with Barbell Calf Raises', () => {
+  test('tuesday starts with Barbell Bench Press and saturday includes Barbell Calf Raises', () => {
     const data = SPLIT_DATA[SPLITS.MUSCLEWIKI]
     expect(data.tuesday.gym[0].name).toBe('Barbell Bench Press')
-    expect(data.saturday.gym[5].name).toBe('Barbell Calf Raises')
+    expect(data.saturday.gym.some(ex => ex.name === 'Barbell Calf Raises')).toBe(true)
+  })
+
+  test('abs, forearms, and adductors gaps from the MuscleWiki fatigue map are filled', () => {
+    const data = SPLIT_DATA[SPLITS.MUSCLEWIKI]
+    const allNames = ['tuesday','wednesday','thursday','friday','saturday']
+      .flatMap(day => data[day].gym.map(ex => ex.name))
+    expect(allNames).toContain('Cable Crunch')
+    expect(allNames).toContain('Hanging Leg Raises')
+    expect(allNames).toContain('Reverse Wrist Curl')
+    expect(allNames).toContain('Cable Hip Adduction')
   })
 
   test('every exercise has the required shape', () => {
