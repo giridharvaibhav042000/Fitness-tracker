@@ -1,3 +1,5 @@
+import { WORKOUT_DATA } from './workouts'
+
 // ─── Shared cali snippets reused across splits ────────────────────────────────
 const PUSH_CALI = [
   { name: 'Standard Push-Ups',  compulsory: true,  sets: 3, reps: '15-20',  rest: 45, muscle: 'Chest, Triceps',      youtube: 'https://youtu.be/_l3ySVKYVJ8' },
@@ -41,6 +43,7 @@ export const SPLITS = {
   REST_DAY:    'rest_day',
   CARDIO:      'cardio_only',
   YOGA:        'yoga',
+  MUSCLEWIKI:  'musclewiki_5day',
 }
 
 export const SPLIT_META = {
@@ -206,6 +209,24 @@ export const SPLIT_META = {
       sunday:    'Rest — Savasana Only',
     },
   },
+  musclewiki_5day: {
+    label: 'MuscleWiki 5-Day',
+    icon: '🏋️',
+    color: 'text-gym',
+    activeBg: 'bg-gym text-black border-gym',
+    cardBg: 'bg-gym/10 border-gym/30',
+    description: 'Full body routine imported from MuscleWiki\'s routine builder. 5 training days covering all 15 major muscle groups with barbell, dumbbell, machine, cable, and kettlebell work. Monday and Sunday are rest days. Thursday\'s Barbell Thruster swapped for Dumbbell Shoulder Press to avoid 4 straight days of heavy squat-pattern loading (Wed RDL → Fri Goblet Squat → Sat Barbell Squat). Added Cable Crunch, Hanging Leg Raises, Reverse Wrist Curl, and Cable Hip Adduction to close the abs/forearms/adductors gaps shown gray on MuscleWiki\'s own Total fatigue map.',
+    frequency: '5 days/week',
+    dayLabels: {
+      monday:    'Rest Day',
+      tuesday:   'Bench, Legs & Curls',
+      wednesday: 'Deadlift, Row & Press',
+      thursday:  'Curls, Chest & Shoulders',
+      friday:    'Squat, Row & Pulldown',
+      saturday:  'Squat, Chin Up & Press',
+      sunday:    'Rest Day',
+    },
+  },
 }
 
 // ─── Split exercise data ──────────────────────────────────────────────────────
@@ -225,6 +246,7 @@ export const SPLIT_DATA = {
         { name: 'Skull Crushers',             compulsory: false, sets: 3, reps: '10-12', rest: 60,  muscle: 'Triceps Long Head',             youtube: 'https://youtu.be/l3WDbQHPRQU' },
         { name: 'Ab Wheel Rollout',           compulsory: false, sets: 3, reps: '8-10',  rest: 30,  muscle: 'Core, Abs, Erectors',           youtube: '' },
         { name: 'Barbell Wrist Curl',         compulsory: false, sets: 3, reps: '15-20', rest: 30,  muscle: 'Forearms, Wrist Flexors',       youtube: '' },
+        { name: 'Parallel Bar Dips',          compulsory: false, sets: 3, reps: '10-12', rest: 75,  muscle: 'Lower Chest, Triceps',          youtube: 'https://youtu.be/2z8JmcrW-As' },
       ],
       cali: PUSH_CALI,
       cardio: { type: 'Incline Walk', duration: '10 min', details: '5 km/h, 10% incline', youtube: 'https://youtu.be/4Xnkr1ARD6A' },
@@ -255,6 +277,11 @@ export const SPLIT_DATA = {
         { name: 'Hanging Leg Raises',         compulsory: false, sets: 3, reps: '12-15', rest: 30,  muscle: 'Lower Abs, Hip Flexors, Core',  youtube: 'https://youtu.be/aMkBGpWLi98' },
         { name: 'Russian Twist (Weighted)',   compulsory: false, sets: 3, reps: '15/side',rest: 30, muscle: 'Obliques, Abs, Core',           youtube: '' },
         { name: 'Plate Pinch Hold',           compulsory: false, sets: 3, reps: '20-30s',rest: 45, muscle: 'Forearms, Pinch Grip',           youtube: '' },
+        { name: 'Standing Calf Raise',        compulsory: false, sets: 4, reps: '12-15', rest: 30, muscle: 'Calves',                         youtube: '' },
+        { name: 'Cable Hip Adduction',        compulsory: false, sets: 3, reps: '12-15', rest: 30, muscle: 'Adductors, Inner Thigh',         youtube: '' },
+        { name: 'Machine Leg Extension',      compulsory: false, sets: 3, reps: '12-15', rest: 45, muscle: 'Quads',                          youtube: '' },
+        { name: 'Barbell Hip Thrust',         compulsory: false, sets: 3, reps: '10-12', rest: 60, muscle: 'Glutes',                         youtube: '' },
+        { name: 'Seated Calf Raise',          compulsory: false, sets: 4, reps: '12-15', rest: 30, muscle: 'Calves',                         youtube: '' },
       ],
       cali: LEGS_CALI,
       cardio: { type: 'Incline Walk', duration: '10 min', details: '5 km/h, 10% incline', youtube: 'https://youtu.be/4Xnkr1ARD6A' },
@@ -331,6 +358,10 @@ export const SPLIT_DATA = {
         { name: 'Ab Wheel Rollout',           compulsory: false, sets: 3, reps: '8-10',  rest: 30,  muscle: 'Core, Abs, Erectors',           youtube: '' },
         { name: 'Hanging Leg Raises',         compulsory: false, sets: 3, reps: '12-15', rest: 30,  muscle: 'Lower Abs, Hip Flexors, Core',  youtube: 'https://youtu.be/aMkBGpWLi98' },
         { name: 'Plate Pinch Hold',           compulsory: false, sets: 3, reps: '20-30s',rest: 45, muscle: 'Forearms, Pinch Grip',           youtube: '' },
+        { name: 'Standing Calf Raise',        compulsory: false, sets: 4, reps: '12-15', rest: 30, muscle: 'Calves',                         youtube: '' },
+        { name: 'Cable Hip Adduction',        compulsory: false, sets: 3, reps: '12-15', rest: 30, muscle: 'Adductors, Inner Thigh',         youtube: '' },
+        { name: 'Machine Leg Extension',      compulsory: false, sets: 3, reps: '12-15', rest: 45, muscle: 'Quads',                          youtube: '' },
+        { name: 'Seated Calf Raise',          compulsory: false, sets: 4, reps: '12-15', rest: 30, muscle: 'Calves',                         youtube: '' },
       ],
       cali: LEGS_CALI,
       cardio: { type: 'Stationary Bike', duration: '12 min', details: 'Level 6, 80 RPM', youtube: 'https://youtu.be/Q5PaGNoTBog' },
@@ -359,6 +390,7 @@ export const SPLIT_DATA = {
         { name: 'Hammer Curl',                compulsory: false, sets: 3, reps: '10-12', rest: 45,  muscle: 'Brachialis, Biceps, Forearms',  youtube: 'https://youtu.be/zC3nLlEvin4' },
         { name: 'Skull Crushers',             compulsory: false, sets: 3, reps: '10-12', rest: 60,  muscle: 'Triceps Long Head',             youtube: 'https://youtu.be/l3WDbQHPRQU' },
         { name: 'Reverse Wrist Curl',         compulsory: false, sets: 3, reps: '15-20', rest: 30,  muscle: 'Forearms, Wrist Extensors',     youtube: '' },
+        { name: 'Preacher Curl',              compulsory: false, sets: 3, reps: '10-12', rest: 60,  muscle: 'Biceps Peak',                   youtube: 'https://youtu.be/fIWP-FRFNU0' },
       ],
       cali: PULL_CALI,
       cardio: { type: 'Stationary Bike', duration: '12 min', details: 'Level 6, 80 RPM', youtube: 'https://youtu.be/Q5PaGNoTBog' },
@@ -372,6 +404,7 @@ export const SPLIT_DATA = {
         { name: 'Decline Sit-Up',             compulsory: false, sets: 3, reps: '12-15', rest: 30,  muscle: 'Abs, Core',                     youtube: '' },
         { name: 'Ab Wheel Rollout',           compulsory: false, sets: 3, reps: '8-10',  rest: 30,  muscle: 'Core, Abs, Erectors',           youtube: '' },
         { name: 'Dumbbell Wrist Curl',        compulsory: false, sets: 3, reps: '15-20', rest: 30,  muscle: 'Forearms, Wrist Flexors',       youtube: '' },
+        { name: 'Barbell Hip Thrust',         compulsory: false, sets: 3, reps: '10-12', rest: 60,  muscle: 'Glutes',                        youtube: '' },
       ],
       cali: LEGS_CALI,
       cardio: { type: 'Incline Walk', duration: '10 min', details: '5 km/h, 10% incline', youtube: 'https://youtu.be/4Xnkr1ARD6A' },
@@ -447,6 +480,11 @@ export const SPLIT_DATA = {
         { name: 'Leg Curl Machine',           compulsory: false, sets: 3, reps: '12-15', rest: 60,  muscle: 'Hamstrings',                    youtube: 'https://youtu.be/ELOCsoDSmrg' },
         { name: 'Walking Lunges',             compulsory: false, sets: 3, reps: '12/leg',rest: 60,  muscle: 'Quads, Glutes, Balance',        youtube: 'https://youtu.be/D7KaRcUTQeE' },
         { name: 'Plate Pinch Hold',           compulsory: false, sets: 3, reps: '20-30s',rest: 45, muscle: 'Forearms, Pinch Grip',           youtube: '' },
+        { name: 'Standing Calf Raise',        compulsory: false, sets: 4, reps: '12-15', rest: 30, muscle: 'Calves',                         youtube: '' },
+        { name: 'Cable Hip Adduction',        compulsory: false, sets: 3, reps: '12-15', rest: 30, muscle: 'Adductors, Inner Thigh',         youtube: '' },
+        { name: 'Machine Leg Extension',      compulsory: false, sets: 3, reps: '12-15', rest: 45, muscle: 'Quads',                          youtube: '' },
+        { name: 'Barbell Hip Thrust',         compulsory: false, sets: 3, reps: '10-12', rest: 60, muscle: 'Glutes',                         youtube: '' },
+        { name: 'Seated Calf Raise',          compulsory: false, sets: 4, reps: '12-15', rest: 30, muscle: 'Calves',                         youtube: '' },
       ],
       cali: LEGS_CALI,
       cardio: { type: 'Stationary Bike', duration: '12 min', details: 'Level 6, 80 RPM', youtube: 'https://youtu.be/Q5PaGNoTBog' },
@@ -501,6 +539,7 @@ export const SPLIT_DATA = {
       gym: [
         { name: 'Overhead Barbell Press',     compulsory: true,  sets: 4, reps: '6-8',   rest: 90,  muscle: 'Shoulders, Triceps, Upper Chest', youtube: 'https://youtu.be/2yjwXTZQDDI' },
         { name: 'Barbell Curl',               compulsory: true,  sets: 4, reps: '8-10',  rest: 60,  muscle: 'Biceps',                        youtube: 'https://youtu.be/ykJmrZ5v0Oo' },
+        { name: 'Barbell Shrug',              compulsory: false, sets: 3, reps: '10-12', rest: 45,  muscle: 'Traps',                          youtube: '' },
         { name: 'Lateral Raise',              compulsory: false, sets: 3, reps: '12-15', rest: 45,  muscle: 'Side Delts',                    youtube: 'https://youtu.be/3VcKaXpzqRo' },
         { name: 'Skull Crushers',             compulsory: false, sets: 3, reps: '10-12', rest: 60,  muscle: 'Triceps Long Head',             youtube: 'https://youtu.be/l3WDbQHPRQU' },
         { name: 'Dumbbell Shoulder Press',    compulsory: false, sets: 3, reps: '10-12', rest: 75,  muscle: 'Shoulders, Triceps',            youtube: 'https://youtu.be/qEwKCR5JCog' },
@@ -521,6 +560,8 @@ export const SPLIT_DATA = {
         { name: 'Hanging Leg Raises',         compulsory: false, sets: 3, reps: '12-15', rest: 30,  muscle: 'Lower Abs, Hip Flexors, Core',  youtube: 'https://youtu.be/aMkBGpWLi98' },
         { name: 'Ab Wheel Rollout',           compulsory: false, sets: 3, reps: '8-10',  rest: 30,  muscle: 'Core, Abs, Erectors',           youtube: '' },
         { name: 'Plate Pinch Hold',           compulsory: false, sets: 3, reps: '20-30s',rest: 45, muscle: 'Forearms, Pinch Grip',           youtube: '' },
+        { name: 'Machine Leg Extension',      compulsory: false, sets: 3, reps: '12-15', rest: 45, muscle: 'Quads',                          youtube: '' },
+        { name: 'Seated Calf Raise',          compulsory: false, sets: 4, reps: '12-15', rest: 30, muscle: 'Calves',                         youtube: '' },
       ],
       cali: LEGS_CALI,
       cardio: { type: 'Incline Walk', duration: '10 min', details: '5 km/h, 10% incline', youtube: 'https://youtu.be/4Xnkr1ARD6A' },
@@ -561,6 +602,9 @@ export const SPLIT_DATA = {
         { name: 'Russian Twist (Weighted)',   compulsory: false, sets: 3, reps: '15/side',rest: 30, muscle: 'Obliques, Abs, Core',           youtube: '' },
         { name: 'Cable Woodchop',             compulsory: false, sets: 3, reps: '12/side',rest: 30, muscle: 'Obliques, Abs, Core',           youtube: '' },
         { name: 'Dumbbell Wrist Curl',        compulsory: false, sets: 3, reps: '15-20', rest: 30,  muscle: 'Forearms, Wrist Flexors',       youtube: '' },
+        { name: 'Standing Calf Raise',        compulsory: false, sets: 4, reps: '12-15', rest: 30,  muscle: 'Calves',                        youtube: '' },
+        { name: 'Cable Hip Adduction',        compulsory: false, sets: 3, reps: '12-15', rest: 30,  muscle: 'Adductors, Inner Thigh',        youtube: '' },
+        { name: 'Barbell Hip Thrust',         compulsory: false, sets: 3, reps: '10-12', rest: 60,  muscle: 'Glutes',                        youtube: '' },
       ],
       cali: LEGS_CALI,
       cardio: { type: 'HIIT Sprints', duration: '10 min', details: '30s on / 30s off, 8 rounds', youtube: 'https://youtu.be/ml6cT4AZdqI' },
@@ -581,14 +625,14 @@ export const SPLIT_DATA = {
       ],
       cali: [
         { name: 'Plank Hold (Easy)',          compulsory: true,  sets: 2, reps: '30s',     rest: 30, muscle: 'Core',                                         youtube: 'https://youtu.be/ASdvN_XEl_c' },
-        { name: "Child's Pose",              compulsory: true,  sets: 2, reps: '45s',     rest: 15, muscle: 'Lats, Spine, Hip Flexors',                     youtube: '' },
+        { name: 'Child\'s Pose',             compulsory: true,  sets: 2, reps: '45s',     rest: 15, muscle: 'Lats, Spine, Hip Flexors',                     youtube: '' },
       ],
       cardio: { type: 'Light Walk', duration: '20-30 min', details: 'Easy pace, no elevation', youtube: '' },
     },
     tuesday: { // Lower Mobility + Hip Work
       gym: [
         { name: 'Glute Bridge (Bodyweight)',  compulsory: true,  sets: 2, reps: '15-20',   rest: 30, muscle: 'Glutes, Hamstrings, Lower Back',               youtube: '' },
-        { name: "World's Greatest Stretch", compulsory: true,  sets: 2, reps: '5/side',  rest: 30, muscle: 'Hip Flexors, Thoracic, Hamstrings',            youtube: '' },
+        { name: 'World\'s Greatest Stretch', compulsory: true,  sets: 2, reps: '5/side',  rest: 30, muscle: 'Hip Flexors, Thoracic, Hamstrings',            youtube: '' },
         { name: 'Hip 90/90 Stretch',          compulsory: true,  sets: 2, reps: '30s/side',rest: 30, muscle: 'Hip External Rotators, Glutes',                youtube: '' },
         { name: 'Calf Raises (Slow)',         compulsory: false, sets: 2, reps: '15 slow', rest: 30, muscle: 'Calves, Ankle Mobility',                       youtube: '' },
         { name: 'Ankle Circles',              compulsory: false, sets: 2, reps: '10/dir',  rest: 15, muscle: 'Ankle Joint, Calves',                          youtube: '' },
@@ -608,7 +652,7 @@ export const SPLIT_DATA = {
       ],
       cali: [
         { name: 'Plank Hold (Easy)',          compulsory: true,  sets: 2, reps: '30s',     rest: 30, muscle: 'Core',                                         youtube: 'https://youtu.be/ASdvN_XEl_c' },
-        { name: "Child's Pose",              compulsory: true,  sets: 2, reps: '45s',     rest: 15, muscle: 'Lats, Spine, Hip Flexors',                     youtube: '' },
+        { name: 'Child\'s Pose',             compulsory: true,  sets: 2, reps: '45s',     rest: 15, muscle: 'Lats, Spine, Hip Flexors',                     youtube: '' },
       ],
       cardio: { type: 'Light Walk', duration: '20-30 min', details: 'Easy pace, no elevation', youtube: '' },
     },
@@ -630,27 +674,27 @@ export const SPLIT_DATA = {
       gym: [
         { name: 'Glute Bridge (Bodyweight)',  compulsory: true,  sets: 3, reps: '15-20',   rest: 30, muscle: 'Glutes, Hamstrings, Lower Back',               youtube: '' },
         { name: 'Hip 90/90 Stretch',          compulsory: true,  sets: 2, reps: '30s/side',rest: 30, muscle: 'Hip External Rotators, Glutes',                youtube: '' },
-        { name: "World's Greatest Stretch", compulsory: true,  sets: 2, reps: '5/side',  rest: 30, muscle: 'Hip Flexors, Thoracic, Hamstrings',            youtube: '' },
+        { name: 'World\'s Greatest Stretch', compulsory: true,  sets: 2, reps: '5/side',  rest: 30, muscle: 'Hip Flexors, Thoracic, Hamstrings',            youtube: '' },
         { name: 'Cossack Squat (BW)',         compulsory: false, sets: 2, reps: '8/side',  rest: 30, muscle: 'Adductors, Glutes, Hip Mobility',              youtube: '' },
         { name: 'Ankle Circles',              compulsory: false, sets: 2, reps: '10/dir',  rest: 15, muscle: 'Ankle Joint, Calves',                          youtube: '' },
       ],
       cali: [
         { name: 'Hollow Body Hold (Easy)',    compulsory: true,  sets: 2, reps: '20s',     rest: 30, muscle: 'Core, Hip Flexors',                            youtube: 'https://youtu.be/LlHBMHgMOmo' },
-        { name: "Child's Pose",              compulsory: false, sets: 2, reps: '45s',     rest: 15, muscle: 'Lats, Spine, Hip Flexors',                     youtube: '' },
+        { name: 'Child\'s Pose',             compulsory: false, sets: 2, reps: '45s',     rest: 15, muscle: 'Lats, Spine, Hip Flexors',                     youtube: '' },
       ],
       cardio: { type: 'Light Walk', duration: '20-30 min', details: 'Easy pace, no elevation', youtube: '' },
     },
     saturday: { // Full Body Flow + Decompression
       gym: [
         { name: 'Inchworm Walk-Out',          compulsory: true,  sets: 2, reps: '5',       rest: 30, muscle: 'Full Chain, Hamstrings, Shoulders, Core',      youtube: '' },
-        { name: "World's Greatest Stretch", compulsory: true,  sets: 2, reps: '5/side',  rest: 30, muscle: 'Hip Flexors, Thoracic, Hamstrings',            youtube: '' },
+        { name: 'World\'s Greatest Stretch', compulsory: true,  sets: 2, reps: '5/side',  rest: 30, muscle: 'Hip Flexors, Thoracic, Hamstrings',            youtube: '' },
         { name: 'Dead Hang',                  compulsory: true,  sets: 3, reps: '20-30s',  rest: 45, muscle: 'Grip, Lats, Shoulder Decompression',           youtube: 'https://youtu.be/B4n84Jn3oJE' },
         { name: 'Deep Squat Hold',            compulsory: false, sets: 2, reps: '30-45s',  rest: 30, muscle: 'Hip Flexors, Ankles, Glutes, Thoracic',        youtube: '' },
         { name: 'Farmer Walk (Light)',        compulsory: false, sets: 2, reps: '20-30s',  rest: 45, muscle: 'Grip, Traps, Core, Gait Pattern',              youtube: 'https://youtu.be/rt14ArRMLvk' },
       ],
       cali: [
         { name: 'Plank Hold (Easy)',          compulsory: true,  sets: 2, reps: '30s',     rest: 30, muscle: 'Core',                                         youtube: 'https://youtu.be/ASdvN_XEl_c' },
-        { name: "Child's Pose",              compulsory: true,  sets: 2, reps: '60s',     rest: 15, muscle: 'Lats, Spine, Hip Flexors',                     youtube: '' },
+        { name: 'Child\'s Pose',             compulsory: true,  sets: 2, reps: '60s',     rest: 15, muscle: 'Lats, Spine, Hip Flexors',                     youtube: '' },
       ],
       cardio: { type: 'Light Walk', duration: '20-30 min', details: 'Easy pace, no elevation', youtube: '' },
     },
@@ -759,7 +803,7 @@ export const SPLIT_DATA = {
         { name: 'Warrior I (Virabhadrasana I)', compulsory: true,  sets: 2, reps: '5 breaths/side', rest: 0, muscle: 'Hips, Quads, Shoulders, Core',       youtube: '' },
         { name: 'Warrior II',                   compulsory: true,  sets: 2, reps: '5 breaths/side', rest: 0, muscle: 'Legs, Core, Shoulders, Hips',         youtube: '' },
         { name: 'Downward Dog',                 compulsory: false, sets: 3, reps: '5 breaths',  rest: 0,  muscle: 'Hamstrings, Calves, Shoulders, Spine',   youtube: '' },
-        { name: "Child's Pose",                compulsory: false, sets: 2, reps: '60s',         rest: 0,  muscle: 'Lats, Spine, Hip Flexors',               youtube: '' },
+        { name: 'Child\'s Pose',               compulsory: false, sets: 2, reps: '60s',         rest: 0,  muscle: 'Lats, Spine, Hip Flexors',               youtube: '' },
       ],
       cali: [],
       cardio: { type: 'Yoga Flow', duration: '45-60 min', details: 'Dynamic vinyasa, moderate pace', youtube: '' },
@@ -792,7 +836,7 @@ export const SPLIT_DATA = {
         { name: 'Cobra Pose',                   compulsory: true,  sets: 3, reps: '30s',       rest: 15, muscle: 'Spine, Chest, Core',                       youtube: '' },
         { name: 'Downward Dog',                 compulsory: true,  sets: 3, reps: '5 breaths', rest: 0,  muscle: 'Hamstrings, Calves, Shoulders, Spine',     youtube: '' },
         { name: 'Eagle Arms Stretch',           compulsory: false, sets: 2, reps: '30s/side',  rest: 0,  muscle: 'Rear Delts, Rhomboids, Shoulder Capsule',  youtube: '' },
-        { name: "Child's Pose",                compulsory: false, sets: 2, reps: '60s',        rest: 0,  muscle: 'Lats, Spine, Hip Flexors',                 youtube: '' },
+        { name: 'Child\'s Pose',               compulsory: false, sets: 2, reps: '60s',        rest: 0,  muscle: 'Lats, Spine, Hip Flexors',                 youtube: '' },
       ],
       cali: [],
       cardio: { type: 'Yoga Flow', duration: '40-50 min', details: 'Shoulder & chest focus', youtube: '' },
@@ -821,4 +865,90 @@ export const SPLIT_DATA = {
     },
     sunday: { gym: [], cali: [], cardio: { type: 'Rest', duration: '20-30 min', details: 'Savasana or light walk', youtube: '' } },
   },
+
+  // ── MuscleWiki 5-Day Full Body (imported from musclewiki.com/routine-results) ─
+  musclewiki_5day: {
+    monday: { gym: [], cali: [], cardio: { type: 'Rest Day', duration: '20-30 min', details: 'Light walk only', youtube: '' } },
+    tuesday: {
+      gym: [
+        { name: 'Barbell Bench Press',         compulsory: true,  sets: 2, reps: '3-5',   rest: 90, muscle: 'Chest, Shoulders', youtube: '' },
+        { name: 'Landmine Thruster',           compulsory: true,  sets: 3, reps: '3-5',   rest: 60, muscle: 'Shoulders, Core, Quads', youtube: '' },
+        { name: 'Seated Leg Curl',             compulsory: true,  sets: 3, reps: '8-12',  rest: 60, muscle: 'Hamstrings', youtube: '' },
+        { name: 'Barbell Curl',                compulsory: false, sets: 2, reps: '8-12',  rest: 45, muscle: 'Biceps', youtube: '' },
+        { name: 'Machine Seated Calf Raises',  compulsory: false, sets: 5, reps: '12-15', rest: 30, muscle: 'Calves', youtube: '' },
+        { name: 'Cable Bent Over Bar Pullover',compulsory: false, sets: 3, reps: '6-10',  rest: 45, muscle: 'Lats, Chest', youtube: '' },
+        { name: 'Cable Crunch',                compulsory: false, sets: 3, reps: '12-15', rest: 30, muscle: 'Abs, Core', youtube: '' },
+        { name: 'Dumbbell Lateral Raise',      compulsory: false, sets: 3, reps: '12-15', rest: 45, muscle: 'Side Delts, Shoulders', youtube: 'https://youtu.be/3VcKaXpzqRo' },
+        { name: 'Hammer Curl',                 compulsory: false, sets: 3, reps: '10-12', rest: 45, muscle: 'Brachialis, Biceps, Forearms', youtube: 'https://youtu.be/zC3nLlEvin4' },
+      ],
+      cali: [],
+      cardio: { type: 'MuscleWiki Routine', duration: '', details: '', youtube: '' },
+    },
+    wednesday: {
+      gym: [
+        { name: 'Dumbbell Romanian Deadlift',  compulsory: true,  sets: 3, reps: '3-5',   rest: 90, muscle: 'Hamstrings, Glutes, Lower Back', youtube: '' },
+        { name: 'Barbell Bent Over Row',       compulsory: true,  sets: 3, reps: '4-8',   rest: 90, muscle: 'Back, Biceps', youtube: '' },
+        { name: 'Dumbbell Chest Fly',          compulsory: true,  sets: 2, reps: '3-5',   rest: 60, muscle: 'Chest', youtube: '' },
+        { name: 'Barbell Overhead Press',      compulsory: false, sets: 2, reps: '4-6',   rest: 90, muscle: 'Shoulders, Triceps', youtube: '' },
+        { name: 'Machine Leg Extension',       compulsory: false, sets: 3, reps: '8-12',  rest: 45, muscle: 'Quads', youtube: '' },
+        { name: 'Machine Standing Calf Raises',compulsory: false, sets: 5, reps: '12-15', rest: 30, muscle: 'Calves', youtube: '' },
+        { name: 'Reverse Wrist Curl',          compulsory: false, sets: 3, reps: '15-20', rest: 30, muscle: 'Forearms, Wrist Extensors', youtube: '' },
+        { name: 'Dumbbell Lateral Raise',      compulsory: false, sets: 3, reps: '12-15', rest: 45, muscle: 'Side Delts, Shoulders', youtube: 'https://youtu.be/3VcKaXpzqRo' },
+        { name: 'Parallel Bar Dips',           compulsory: false, sets: 3, reps: '10-12', rest: 75, muscle: 'Lower Chest, Triceps', youtube: 'https://youtu.be/2z8JmcrW-As' },
+      ],
+      cali: [],
+      cardio: { type: 'MuscleWiki Routine', duration: '', details: '', youtube: '' },
+    },
+    thursday: {
+      gym: [
+        { name: 'Dumbbell Preacher Curl',           compulsory: true,  sets: 2, reps: '8-12',  rest: 45, muscle: 'Biceps', youtube: '' },
+        { name: 'Dumbbell Shoulder Press',          compulsory: true,  sets: 3, reps: '8-12',  rest: 75, muscle: 'Shoulders, Triceps', youtube: 'https://youtu.be/qEwKCR5JCog' },
+        { name: 'Machine Pec Fly',                  compulsory: true,  sets: 2, reps: '8-12',  rest: 45, muscle: 'Chest', youtube: '' },
+        { name: 'Barbell Close Grip Bench Press',   compulsory: false, sets: 2, reps: '4-8',   rest: 90, muscle: 'Triceps, Chest', youtube: '' },
+        { name: 'Kettlebell Farmers Carry',         compulsory: false, sets: 3, reps: '6-10',  rest: 60, muscle: 'Forearms, Traps, Core', youtube: '' },
+        { name: 'Calf Raises',                      compulsory: false, sets: 5, reps: '12-15', rest: 30, muscle: 'Calves', youtube: '' },
+        { name: 'Russian Twist (Weighted)',         compulsory: false, sets: 3, reps: '15/side', rest: 30, muscle: 'Obliques, Abs, Core', youtube: '' },
+        { name: 'Dumbbell Lateral Raise',           compulsory: false, sets: 3, reps: '12-15', rest: 45, muscle: 'Side Delts, Shoulders', youtube: 'https://youtu.be/3VcKaXpzqRo' },
+        { name: 'Overhead Triceps Extension',       compulsory: false, sets: 3, reps: '10-12', rest: 60, muscle: 'Triceps Long Head', youtube: 'https://youtu.be/nRiJVZDpdL0' },
+      ],
+      cali: [],
+      cardio: { type: 'MuscleWiki Routine', duration: '', details: '', youtube: '' },
+    },
+    friday: {
+      gym: [
+        { name: 'Dumbbell Goblet Squat',       compulsory: true,  sets: 3, reps: '3-5',   rest: 90, muscle: 'Quads, Glutes', youtube: '' },
+        { name: 'Machine Seated Cable Row',    compulsory: true,  sets: 3, reps: '4-8',   rest: 75, muscle: 'Back, Biceps', youtube: '' },
+        { name: 'Cable Rope Pushdown',         compulsory: true,  sets: 2, reps: '8-12',  rest: 45, muscle: 'Triceps', youtube: '' },
+        { name: 'Dumbbell Incline Chest Flys', compulsory: false, sets: 2, reps: '8-12',  rest: 45, muscle: 'Upper Chest', youtube: '' },
+        { name: 'Machine Seated Leg Curl',     compulsory: false, sets: 3, reps: '8-12',  rest: 60, muscle: 'Hamstrings', youtube: '' },
+        { name: 'Dumbbell Wrist Curl',         compulsory: false, sets: 3, reps: '12-15', rest: 30, muscle: 'Forearms', youtube: '' },
+        { name: 'Cable Hip Adduction',         compulsory: false, sets: 3, reps: '12-15', rest: 30, muscle: 'Adductors, Inner Thigh', youtube: '' },
+      ],
+      cali: [],
+      cardio: { type: 'MuscleWiki Routine', duration: '', details: '', youtube: '' },
+    },
+    saturday: {
+      gym: [
+        { name: 'Barbell Squat',                     compulsory: true,  sets: 3, reps: '3-5',   rest: 90, muscle: 'Quads, Glutes', youtube: '' },
+        { name: 'Machine Assisted Neutral Chin Up',  compulsory: true,  sets: 3, reps: '4-8',   rest: 75, muscle: 'Back, Biceps', youtube: '' },
+        { name: 'Dumbbell Incline Bench Press',      compulsory: true,  sets: 2, reps: '3-5',   rest: 90, muscle: 'Upper Chest, Shoulders', youtube: '' },
+        { name: 'Cable Rope Face Pulls',             compulsory: false, sets: 4, reps: '8-12',  rest: 45, muscle: 'Rear Delts, Upper Back', youtube: '' },
+        { name: 'Machine Seated Hamstring Curl',     compulsory: false, sets: 3, reps: '8-12',  rest: 60, muscle: 'Hamstrings', youtube: '' },
+        { name: 'Barbell Calf Raises',               compulsory: false, sets: 5, reps: '12-15', rest: 30, muscle: 'Calves', youtube: '' },
+        { name: 'Hanging Leg Raises',                compulsory: false, sets: 3, reps: '10-12', rest: 30, muscle: 'Lower Abs, Hip Flexors, Core', youtube: 'https://youtu.be/aMkBGpWLi98' },
+        { name: 'Dumbbell Lateral Raise',            compulsory: false, sets: 3, reps: '12-15', rest: 45, muscle: 'Side Delts, Shoulders', youtube: 'https://youtu.be/3VcKaXpzqRo' },
+        { name: 'Barbell Hip Thrust',                compulsory: false, sets: 3, reps: '10-12', rest: 60, muscle: 'Glutes', youtube: '' },
+      ],
+      cali: [],
+      cardio: { type: 'MuscleWiki Routine', duration: '', details: '', youtube: '' },
+    },
+    sunday: { gym: [], cali: [], cardio: { type: 'Rest Day', duration: '20-30 min', details: 'Light walk only', youtube: '' } },
+  },
+}
+
+export function isSplitRestDay(split, day) {
+  const dayData = (!split || split === SPLITS.FULL_BODY)
+    ? (WORKOUT_DATA[day] || {})
+    : (SPLIT_DATA[split]?.[day] || {})
+  return (dayData.gym || []).length === 0 && (dayData.cali || []).length === 0
 }

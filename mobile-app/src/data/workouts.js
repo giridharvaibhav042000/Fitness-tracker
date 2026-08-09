@@ -8,7 +8,8 @@ export const WORKOUT_DATA = {
       { name: 'Dumbbell Shoulder Press', compulsory: false, sets: 3, reps: '10-12', rest: 75, muscle: 'Shoulders, Triceps', youtube: 'https://youtu.be/qEwKCR5JCog' },
       { name: 'Lateral Raise', compulsory: false, sets: 3, reps: '12-15', rest: 45, muscle: 'Side Delts', youtube: 'https://youtu.be/3VcKaXpzqRo' },
       { name: 'Ab Wheel Rollout', compulsory: false, sets: 3, reps: '8-10', rest: 30, muscle: 'Core, Abs, Erectors', youtube: '' },
-      { name: 'Barbell Wrist Curl', compulsory: false, sets: 3, reps: '15-20', rest: 30, muscle: 'Forearms, Wrist Flexors', youtube: '' }
+      { name: 'Barbell Wrist Curl', compulsory: false, sets: 3, reps: '15-20', rest: 30, muscle: 'Forearms, Wrist Flexors', youtube: '' },
+      { name: 'Standing Calf Raise', compulsory: false, sets: 4, reps: '12-15', rest: 30, muscle: 'Calves', youtube: '' }
     ],
     cali: [
       { name: 'Plank Hold', compulsory: true, sets: 3, reps: '45s', rest: 30, muscle: 'Core, Shoulders', youtube: 'https://youtu.be/ASdvN_XEl_c' },
@@ -26,7 +27,9 @@ export const WORKOUT_DATA = {
       { name: 'Seated Cable Row', compulsory: false, sets: 3, reps: '10-12', rest: 75, muscle: 'Mid Back, Biceps', youtube: 'https://youtu.be/GZbfZ033f74' },
       { name: 'Cable Pushdown', compulsory: false, sets: 3, reps: '12-15', rest: 45, muscle: 'Triceps', youtube: 'https://youtu.be/vB5OHsJ3EME' },
       { name: 'Cable Crunch', compulsory: false, sets: 3, reps: '12-15', rest: 30, muscle: 'Abs, Core', youtube: '' },
-      { name: 'Reverse Wrist Curl', compulsory: false, sets: 3, reps: '15-20', rest: 30, muscle: 'Forearms, Wrist Extensors', youtube: '' }
+      { name: 'Reverse Wrist Curl', compulsory: false, sets: 3, reps: '15-20', rest: 30, muscle: 'Forearms, Wrist Extensors', youtube: '' },
+      { name: 'Cable Hip Adduction', compulsory: false, sets: 3, reps: '12-15', rest: 30, muscle: 'Adductors, Inner Thigh', youtube: '' },
+      { name: 'Machine Leg Extension', compulsory: false, sets: 3, reps: '12-15', rest: 45, muscle: 'Quads', youtube: '' }
     ],
     cali: [
       { name: 'Dead Hang', compulsory: true, sets: 3, reps: '20-30s', rest: 60, muscle: 'Grip, Lats, Shoulder Health', youtube: 'https://youtu.be/B4n84Jn3oJE' },
@@ -82,7 +85,8 @@ export const WORKOUT_DATA = {
       { name: 'Preacher Curl', compulsory: false, sets: 3, reps: '10-12', rest: 45, muscle: 'Biceps Peak', youtube: 'https://youtu.be/fIWP-FRFNU0' },
       { name: 'Lateral Raise', compulsory: false, sets: 3, reps: '15', rest: 45, muscle: 'Side Delts', youtube: 'https://youtu.be/3VcKaXpzqRo' },
       { name: 'Decline Sit-Up', compulsory: false, sets: 3, reps: '12-15', rest: 30, muscle: 'Abs, Core', youtube: '' },
-      { name: 'Dumbbell Wrist Curl', compulsory: false, sets: 3, reps: '15-20', rest: 30, muscle: 'Forearms, Wrist Flexors', youtube: '' }
+      { name: 'Dumbbell Wrist Curl', compulsory: false, sets: 3, reps: '15-20', rest: 30, muscle: 'Forearms, Wrist Flexors', youtube: '' },
+      { name: 'Barbell Hip Thrust', compulsory: false, sets: 3, reps: '10-12', rest: 60, muscle: 'Glutes', youtube: '' }
     ],
     cali: [
       { name: 'Hollow Body Hold', compulsory: true, sets: 3, reps: '30s', rest: 30, muscle: 'Core', youtube: 'https://youtu.be/LlHBMHgMOmo' },
@@ -100,7 +104,8 @@ export const WORKOUT_DATA = {
       { name: 'Kettlebell Swing', compulsory: false, sets: 3, reps: '15', rest: 45, muscle: 'Glutes, Hamstrings, Power', youtube: 'https://youtu.be/sSESeQAir2Y' },
       { name: 'Farmer Walk', compulsory: false, sets: 3, reps: '30-40s', rest: 60, muscle: 'Forearm Grip, Traps, Core', youtube: 'https://youtu.be/rt14ArRMLvk' },
       { name: 'Cable Woodchop', compulsory: false, sets: 3, reps: '12/side', rest: 30, muscle: 'Obliques, Abs, Core, Shoulders', youtube: '' },
-      { name: 'Wrist Roller', compulsory: false, sets: 3, reps: '3 rolls up+down', rest: 45, muscle: 'Forearms, Grip Strength', youtube: '' }
+      { name: 'Wrist Roller', compulsory: false, sets: 3, reps: '3 rolls up+down', rest: 45, muscle: 'Forearms, Grip Strength', youtube: '' },
+      { name: 'Seated Calf Raise', compulsory: false, sets: 4, reps: '12-15', rest: 30, muscle: 'Calves', youtube: '' }
     ],
     cali: [
       { name: 'Pull-Up (Assisted/Full)', compulsory: true, sets: 4, reps: 'max reps', rest: 90, muscle: 'Lats, Biceps', youtube: 'https://youtu.be/eGo4IYlbE5g' },

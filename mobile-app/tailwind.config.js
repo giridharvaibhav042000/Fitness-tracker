@@ -12,7 +12,7 @@ module.exports = {
         surface: '#1a1a1a',
         card:    '#222222',
         border:  '#2a2a2a',
-        primary: '#a3e635',
+        primary: '#f97316',
         accent:  '#facc15',
         text:    '#f5f5f5',
         soft:    '#a1a1aa',
