@@ -141,3 +141,46 @@ describe('weekly muscle group coverage (16 groups)', () => {
     expect(missing).toEqual([])
   })
 })
+
+describe('aesthetic-physique exercise selection', () => {
+  const AESTHETIC_CHECKS = {
+    'Upper Chest (incline)': n => /incline.*(bench|press|fly)/i.test(n),
+    'Lower Chest (decline/dip)': n => /decline.*(bench|press)|dip/i.test(n),
+    'Lat Width (pulldown/pull-up/chin-up)': n => /pulldown|pull-up|pull up|chin up|chin-up/i.test(n),
+    'Back Thickness (row)': n => /row/i.test(n),
+    'Side Delt (lateral raise)': n => /lateral raise/i.test(n),
+    'Rear Delt (face pull/rev fly)': n => /face pull|reverse (dumbbell )?fly|band pull-apart/i.test(n),
+    'Bicep Peak (preacher/concentration)': n => /preacher curl|concentration curl/i.test(n),
+    'Bicep Brachialis (hammer curl)': n => /hammer curl/i.test(n),
+    'Tricep Long Head (overhead ext/skull crusher)': n => /overhead triceps|skull crusher/i.test(n),
+    'Tricep Lateral Head (pushdown)': n => /pushdown/i.test(n),
+    'Quad Isolation (leg extension)': n => /leg extension/i.test(n),
+    'Hamstring (leg curl/RDL)': n => /leg curl|romanian deadlift|rdl/i.test(n),
+    'Glute Isolation (hip thrust/bridge)': n => /hip thrust|glute bridge/i.test(n),
+    'Calf Gastroc (standing)': n => /standing.*calf|calf raise/i.test(n) && !/seated/i.test(n),
+    'Calf Soleus (seated)': n => /seated.*calf/i.test(n),
+  }
+
+  function allExerciseNames(dayData) {
+    const names = []
+    for (const day of Object.values(dayData)) {
+      for (const ex of [...(day.gym || []), ...(day.cali || [])]) names.push(ex.name)
+    }
+    return names
+  }
+
+  test.each([
+    ['full_body', WORKOUT_DATA],
+    ['ppl', SPLIT_DATA[SPLITS.PPL]],
+    ['upper_lower', SPLIT_DATA[SPLITS.UPPER_LOWER]],
+    ['bro_split', SPLIT_DATA[SPLITS.BRO_SPLIT]],
+    ['arnold', SPLIT_DATA[SPLITS.ARNOLD]],
+    ['musclewiki_5day', SPLIT_DATA[SPLITS.MUSCLEWIKI]],
+  ])('%s covers every aesthetic-physique exercise category', (_name, dayData) => {
+    const names = allExerciseNames(dayData)
+    const missing = Object.entries(AESTHETIC_CHECKS)
+      .filter(([, fn]) => !names.some(fn))
+      .map(([k]) => k)
+    expect(missing).toEqual([])
+  })
+})
