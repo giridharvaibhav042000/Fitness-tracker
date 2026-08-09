@@ -36,7 +36,7 @@ export default function HomeScreen() {
       <ScrollView
         className="flex-1"
         contentContainerStyle={{ padding: 16 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false) }} tintColor="#a3e635" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false) }} tintColor="#f97316" />}
       >
         <Text className="text-primary font-display text-2xl">FITNESS</Text>
         <Text className="text-soft font-body text-sm mb-6">{dateLabel}</Text>

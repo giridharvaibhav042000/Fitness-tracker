@@ -5,7 +5,7 @@ export default function TabsLayout() {
     <Tabs screenOptions={{
       headerShown: false,
       tabBarStyle: { backgroundColor: '#1a1a1a', borderTopColor: '#2a2a2a', height: 60, paddingBottom: 8 },
-      tabBarActiveTintColor: '#a3e635',
+      tabBarActiveTintColor: '#f97316',
       tabBarInactiveTintColor: '#52525b',
     }}>
       <Tabs.Screen name="index"     options={{ title: 'Home',      tabBarLabel: 'Home' }} />

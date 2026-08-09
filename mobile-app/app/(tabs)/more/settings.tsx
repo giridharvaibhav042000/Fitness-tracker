@@ -49,7 +49,7 @@ export default function SettingsScreen() {
             <Switch
               value={include[key]}
               onValueChange={() => toggle(key)}
-              trackColor={{ false: '#2a2a2a', true: '#a3e635' }}
+              trackColor={{ false: '#2a2a2a', true: '#f97316' }}
               thumbColor="#f5f5f5"
             />
           </View>

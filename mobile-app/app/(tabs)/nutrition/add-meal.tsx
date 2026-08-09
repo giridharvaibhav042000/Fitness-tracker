@@ -73,7 +73,7 @@ export default function AddMealScreen() {
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <TouchableOpacity onPress={handleAIText} disabled={analyzing}
                 className="flex-1 bg-primary/10 border border-primary/30 py-2 rounded-lg items-center">
-                {analyzing ? <ActivityIndicator color="#a3e635" size="small" /> : <Text className="text-primary font-body text-sm">Analyze Text</Text>}
+                {analyzing ? <ActivityIndicator color="#f97316" size="small" /> : <Text className="text-primary font-body text-sm">Analyze Text</Text>}
               </TouchableOpacity>
               <TouchableOpacity onPress={handleCamera} disabled={analyzing}
                 className="flex-1 bg-accent/10 border border-accent/30 py-2 rounded-lg items-center">

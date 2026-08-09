@@ -104,7 +104,7 @@ export default function DayScreen() {
         <Text className="text-soft font-body text-xs mb-4">{dayLabel}</Text>
 
         {!session && (
-          <ActivityIndicator color="#a3e635" style={{ marginVertical: 32 }} />
+          <ActivityIndicator color="#f97316" style={{ marginVertical: 32 }} />
         )}
 
         {exercises.map(exercise => (

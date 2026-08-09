@@ -13,7 +13,7 @@ export default function MacroRing({ calories, target, size = 100 }: Props) {
     <View className="items-center justify-center" style={{ width: size, height: size }}>
       <Svg width={size} height={size}>
         <Circle cx={size/2} cy={size/2} r={radius} stroke="#2a2a2a" strokeWidth={8} fill="none" />
-        <Circle cx={size/2} cy={size/2} r={radius} stroke="#a3e635" strokeWidth={8} fill="none"
+        <Circle cx={size/2} cy={size/2} r={radius} stroke="#f97316" strokeWidth={8} fill="none"
           strokeDasharray={`${dash} ${circ}`} strokeLinecap="round"
           rotation={-90} origin={`${size/2},${size/2}`} />
       </Svg>
