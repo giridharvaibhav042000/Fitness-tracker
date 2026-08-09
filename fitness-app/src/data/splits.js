@@ -215,13 +215,13 @@ export const SPLIT_META = {
     color: 'text-gym',
     activeBg: 'bg-gym text-black border-gym',
     cardBg: 'bg-gym/10 border-gym/30',
-    description: 'Full body routine imported from MuscleWiki\'s routine builder. 5 training days covering all 15 major muscle groups with barbell, dumbbell, machine, cable, and kettlebell work. Monday and Sunday are rest days.',
+    description: 'Full body routine imported from MuscleWiki\'s routine builder. 5 training days covering all 15 major muscle groups with barbell, dumbbell, machine, cable, and kettlebell work. Monday and Sunday are rest days. Thursday\'s Barbell Thruster swapped for Dumbbell Shoulder Press to avoid 4 straight days of heavy squat-pattern loading (Wed RDL → Fri Goblet Squat → Sat Barbell Squat).',
     frequency: '5 days/week',
     dayLabels: {
       monday:    'Rest Day',
       tuesday:   'Bench, Legs & Curls',
       wednesday: 'Deadlift, Row & Press',
-      thursday:  'Curls, Thruster & Press',
+      thursday:  'Curls, Chest & Shoulders',
       friday:    'Squat, Row & Pulldown',
       saturday:  'Squat, Chin Up & Press',
       sunday:    'Rest Day',
@@ -873,7 +873,7 @@ export const SPLIT_DATA = {
     thursday: {
       gym: [
         { name: 'Dumbbell Preacher Curl',           compulsory: true,  sets: 2, reps: '8-12',  rest: 45, muscle: 'Biceps', youtube: '' },
-        { name: 'Barbell Thruster',                 compulsory: true,  sets: 3, reps: '3-5',   rest: 60, muscle: 'Quads, Glutes, Shoulders', youtube: '' },
+        { name: 'Dumbbell Shoulder Press',          compulsory: true,  sets: 3, reps: '8-12',  rest: 75, muscle: 'Shoulders, Triceps', youtube: 'https://youtu.be/qEwKCR5JCog' },
         { name: 'Machine Pec Fly',                  compulsory: true,  sets: 2, reps: '8-12',  rest: 45, muscle: 'Chest', youtube: '' },
         { name: 'Barbell Close Grip Bench Press',   compulsory: false, sets: 2, reps: '4-8',   rest: 90, muscle: 'Triceps, Chest', youtube: '' },
         { name: 'Kettlebell Farmers Carry',         compulsory: false, sets: 3, reps: '6-10',  rest: 60, muscle: 'Forearms, Traps, Core', youtube: '' },
