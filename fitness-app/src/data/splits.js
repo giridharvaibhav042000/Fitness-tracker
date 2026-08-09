@@ -41,6 +41,7 @@ export const SPLITS = {
   REST_DAY:    'rest_day',
   CARDIO:      'cardio_only',
   YOGA:        'yoga',
+  MUSCLEWIKI:  'musclewiki_5day',
 }
 
 export const SPLIT_META = {
@@ -204,6 +205,24 @@ export const SPLIT_META = {
       friday:    'Balance + Standing Poses',
       saturday:  'Restorative / Yin Yoga',
       sunday:    'Rest — Savasana Only',
+    },
+  },
+  musclewiki_5day: {
+    label: 'MuscleWiki 5-Day',
+    icon: '🏋️',
+    color: 'text-gym',
+    activeBg: 'bg-gym text-black border-gym',
+    cardBg: 'bg-gym/10 border-gym/30',
+    description: 'Full body routine imported from MuscleWiki\'s routine builder. 5 training days covering all 15 major muscle groups with barbell, dumbbell, machine, cable, and kettlebell work. Monday and Sunday are rest days.',
+    frequency: '5 days/week',
+    dayLabels: {
+      monday:    'Rest Day',
+      tuesday:   'Bench, Legs & Curls',
+      wednesday: 'Deadlift, Row & Press',
+      thursday:  'Curls, Thruster & Press',
+      friday:    'Squat, Row & Pulldown',
+      saturday:  'Squat, Chin Up & Press',
+      sunday:    'Rest Day',
     },
   },
 }
@@ -820,5 +839,71 @@ export const SPLIT_DATA = {
       cardio: { type: 'Restorative Yoga', duration: '50-60 min', details: 'Long holds, deep relaxation', youtube: '' },
     },
     sunday: { gym: [], cali: [], cardio: { type: 'Rest', duration: '20-30 min', details: 'Savasana or light walk', youtube: '' } },
+  },
+
+  // ── MuscleWiki 5-Day Full Body (imported from musclewiki.com/routine-results) ─
+  musclewiki_5day: {
+    monday: { gym: [], cali: [], cardio: { type: 'Rest Day', duration: '20-30 min', details: 'Light walk only', youtube: '' } },
+    tuesday: {
+      gym: [
+        { name: 'Barbell Bench Press',         compulsory: true,  sets: 2, reps: '3-5',   rest: 90, muscle: 'Chest, Shoulders', youtube: '' },
+        { name: 'Landmine Thruster',           compulsory: true,  sets: 3, reps: '3-5',   rest: 60, muscle: 'Shoulders, Core, Quads', youtube: '' },
+        { name: 'Seated Leg Curl',             compulsory: true,  sets: 3, reps: '8-12',  rest: 60, muscle: 'Hamstrings', youtube: '' },
+        { name: 'Barbell Curl',                compulsory: false, sets: 2, reps: '8-12',  rest: 45, muscle: 'Biceps', youtube: '' },
+        { name: 'Machine Seated Calf Raises',  compulsory: false, sets: 5, reps: '12-15', rest: 30, muscle: 'Calves', youtube: '' },
+        { name: 'Cable Bent Over Bar Pullover',compulsory: false, sets: 3, reps: '6-10',  rest: 45, muscle: 'Lats, Chest', youtube: '' },
+      ],
+      cali: [],
+      cardio: { type: 'MuscleWiki Routine', duration: '', details: '', youtube: '' },
+    },
+    wednesday: {
+      gym: [
+        { name: 'Dumbbell Romanian Deadlift',  compulsory: true,  sets: 3, reps: '3-5',   rest: 90, muscle: 'Hamstrings, Glutes, Back', youtube: '' },
+        { name: 'Barbell Bent Over Row',       compulsory: true,  sets: 3, reps: '4-8',   rest: 90, muscle: 'Back, Biceps', youtube: '' },
+        { name: 'Dumbbell Chest Fly',          compulsory: true,  sets: 2, reps: '3-5',   rest: 60, muscle: 'Chest', youtube: '' },
+        { name: 'Barbell Overhead Press',      compulsory: false, sets: 2, reps: '4-6',   rest: 90, muscle: 'Shoulders, Triceps', youtube: '' },
+        { name: 'Machine Leg Extension',       compulsory: false, sets: 3, reps: '8-12',  rest: 45, muscle: 'Quads', youtube: '' },
+        { name: 'Machine Standing Calf Raises',compulsory: false, sets: 5, reps: '12-15', rest: 30, muscle: 'Calves', youtube: '' },
+      ],
+      cali: [],
+      cardio: { type: 'MuscleWiki Routine', duration: '', details: '', youtube: '' },
+    },
+    thursday: {
+      gym: [
+        { name: 'Dumbbell Preacher Curl',           compulsory: true,  sets: 2, reps: '8-12',  rest: 45, muscle: 'Biceps', youtube: '' },
+        { name: 'Barbell Thruster',                 compulsory: true,  sets: 3, reps: '3-5',   rest: 60, muscle: 'Quads, Glutes, Shoulders', youtube: '' },
+        { name: 'Machine Pec Fly',                  compulsory: true,  sets: 2, reps: '8-12',  rest: 45, muscle: 'Chest', youtube: '' },
+        { name: 'Barbell Close Grip Bench Press',   compulsory: false, sets: 2, reps: '4-8',   rest: 90, muscle: 'Triceps, Chest', youtube: '' },
+        { name: 'Kettlebell Farmers Carry',         compulsory: false, sets: 3, reps: '6-10',  rest: 60, muscle: 'Forearms, Traps, Core', youtube: '' },
+        { name: 'Calf Raises',                      compulsory: false, sets: 5, reps: '12-15', rest: 30, muscle: 'Calves', youtube: '' },
+      ],
+      cali: [],
+      cardio: { type: 'MuscleWiki Routine', duration: '', details: '', youtube: '' },
+    },
+    friday: {
+      gym: [
+        { name: 'Dumbbell Goblet Squat',       compulsory: true,  sets: 3, reps: '3-5',   rest: 90, muscle: 'Quads, Glutes', youtube: '' },
+        { name: 'Machine Seated Cable Row',    compulsory: true,  sets: 3, reps: '4-8',   rest: 75, muscle: 'Back, Biceps', youtube: '' },
+        { name: 'Cable Rope Pushdown',         compulsory: true,  sets: 2, reps: '8-12',  rest: 45, muscle: 'Triceps', youtube: '' },
+        { name: 'Dumbbell Incline Chest Flys', compulsory: false, sets: 2, reps: '8-12',  rest: 45, muscle: 'Upper Chest', youtube: '' },
+        { name: 'Machine Seated Leg Curl',     compulsory: false, sets: 3, reps: '8-12',  rest: 60, muscle: 'Hamstrings', youtube: '' },
+        { name: 'Dumbbell Wrist Curl',         compulsory: false, sets: 3, reps: '12-15', rest: 30, muscle: 'Forearms', youtube: '' },
+      ],
+      cali: [],
+      cardio: { type: 'MuscleWiki Routine', duration: '', details: '', youtube: '' },
+    },
+    saturday: {
+      gym: [
+        { name: 'Barbell Squat',                     compulsory: true,  sets: 3, reps: '3-5',   rest: 90, muscle: 'Quads, Glutes', youtube: '' },
+        { name: 'Machine Assisted Neutral Chin Up',  compulsory: true,  sets: 3, reps: '4-8',   rest: 75, muscle: 'Back, Biceps', youtube: '' },
+        { name: 'Dumbbell Incline Bench Press',      compulsory: true,  sets: 2, reps: '3-5',   rest: 90, muscle: 'Upper Chest, Shoulders', youtube: '' },
+        { name: 'Cable Rope Face Pulls',             compulsory: false, sets: 4, reps: '8-12',  rest: 45, muscle: 'Rear Delts, Upper Back', youtube: '' },
+        { name: 'Machine Seated Hamstring Curl',     compulsory: false, sets: 3, reps: '8-12',  rest: 60, muscle: 'Hamstrings', youtube: '' },
+        { name: 'Barbell Calf Raises',               compulsory: false, sets: 5, reps: '12-15', rest: 30, muscle: 'Calves', youtube: '' },
+      ],
+      cali: [],
+      cardio: { type: 'MuscleWiki Routine', duration: '', details: '', youtube: '' },
+    },
+    sunday: { gym: [], cali: [], cardio: { type: 'Rest Day', duration: '20-30 min', details: 'Light walk only', youtube: '' } },
   },
 }
