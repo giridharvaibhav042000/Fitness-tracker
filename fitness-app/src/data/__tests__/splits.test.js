@@ -1,5 +1,37 @@
 import { describe, test, expect } from 'vitest'
 import { SPLITS, SPLIT_META, SPLIT_DATA, isSplitRestDay } from '../splits'
+import { WORKOUT_DATA } from '../workouts'
+
+const MUSCLE_GROUP_KEYWORDS = {
+  Chest: ['chest'],
+  Shoulders: ['shoulder', 'delt'],
+  RearDelts: ['rear delt'],
+  Traps: ['trap'],
+  Back: ['lat', 'rhomboid', 'upper back', 'mid back', 'back'],
+  LowerBack: ['lower back', 'erector', 'posterior chain', 'spinal erector'],
+  Biceps: ['bicep', 'brachialis'],
+  Triceps: ['tricep'],
+  Forearms: ['forearm', 'wrist', 'grip', 'pinch', 'roller'],
+  Abs: ['abs', 'core', 'abdominal'],
+  Obliques: ['oblique'],
+  Glutes: ['glute'],
+  Quads: ['quad'],
+  Hamstrings: ['hamstring'],
+  Calves: ['calf', 'calves'],
+}
+
+function coveredGroups(dayData) {
+  const covered = new Set()
+  for (const day of Object.values(dayData)) {
+    for (const ex of [...(day.gym || []), ...(day.cali || [])]) {
+      const s = ex.muscle.toLowerCase()
+      for (const [group, keys] of Object.entries(MUSCLE_GROUP_KEYWORDS)) {
+        if (keys.some(k => s.includes(k))) covered.add(group)
+      }
+    }
+  }
+  return covered
+}
 
 describe('musclewiki_5day split', () => {
   test('SPLITS has a MUSCLEWIKI key pointing at musclewiki_5day', () => {
@@ -72,5 +104,21 @@ describe('isSplitRestDay', () => {
   test('ppl split: sunday is rest, monday is not', () => {
     expect(isSplitRestDay(SPLITS.PPL, 'sunday')).toBe(true)
     expect(isSplitRestDay(SPLITS.PPL, 'monday')).toBe(false)
+  })
+})
+
+describe('weekly muscle group coverage (15 groups)', () => {
+  const ALL_GROUPS = Object.keys(MUSCLE_GROUP_KEYWORDS)
+
+  test.each([
+    ['full_body', WORKOUT_DATA],
+    ['ppl', SPLIT_DATA[SPLITS.PPL]],
+    ['upper_lower', SPLIT_DATA[SPLITS.UPPER_LOWER]],
+    ['bro_split', SPLIT_DATA[SPLITS.BRO_SPLIT]],
+    ['arnold', SPLIT_DATA[SPLITS.ARNOLD]],
+  ])('%s covers all 15 muscle groups across its week', (_name, dayData) => {
+    const covered = coveredGroups(dayData)
+    const missing = ALL_GROUPS.filter(g => !covered.has(g))
+    expect(missing).toEqual([])
   })
 })

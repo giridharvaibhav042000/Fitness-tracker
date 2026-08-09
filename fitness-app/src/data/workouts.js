@@ -8,7 +8,8 @@ export const WORKOUT_DATA = {
       { name: 'Dumbbell Shoulder Press', compulsory: false, sets: 3, reps: '10-12', rest: 75, muscle: 'Shoulders, Triceps', youtube: 'https://youtu.be/qEwKCR5JCog' },
       { name: 'Lateral Raise', compulsory: false, sets: 3, reps: '12-15', rest: 45, muscle: 'Side Delts', youtube: 'https://youtu.be/3VcKaXpzqRo' },
       { name: 'Ab Wheel Rollout', compulsory: false, sets: 3, reps: '8-10', rest: 30, muscle: 'Core, Abs, Erectors', youtube: '' },
-      { name: 'Barbell Wrist Curl', compulsory: false, sets: 3, reps: '15-20', rest: 30, muscle: 'Forearms, Wrist Flexors', youtube: '' }
+      { name: 'Barbell Wrist Curl', compulsory: false, sets: 3, reps: '15-20', rest: 30, muscle: 'Forearms, Wrist Flexors', youtube: '' },
+      { name: 'Standing Calf Raise', compulsory: false, sets: 4, reps: '12-15', rest: 30, muscle: 'Calves', youtube: '' }
     ],
     cali: [
       { name: 'Plank Hold', compulsory: true, sets: 3, reps: '45s', rest: 30, muscle: 'Core, Shoulders', youtube: 'https://youtu.be/ASdvN_XEl_c' },
