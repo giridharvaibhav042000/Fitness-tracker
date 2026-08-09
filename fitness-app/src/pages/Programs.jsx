@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { WORKOUT_MODES, MODE_LABELS, MODE_GOALS, HIIT_EXERCISES, WARMUP_EXERCISES } from '../data/programs'
 import { GOALS, GOAL_META, WEEK_CYCLES } from '../data/variations'
 import { WORKOUT_DATA, getAllExercises } from '../data/workouts'
-import { SPLITS, SPLIT_META, SPLIT_DATA } from '../data/splits'
+import { SPLITS, SPLIT_META, SPLIT_DATA, isSplitRestDay } from '../data/splits'
 import { useWorkoutMode } from '../hooks/useWorkoutMode'
 import { useWorkoutPlan } from '../hooks/useWorkoutPlan'
 
@@ -65,8 +65,6 @@ function getExercisesForDay(mode, day, split) {
     return result.sort((a, b) => a.name.localeCompare(b.name))
   }
 
-  if (day === 'sunday') return []
-
   const dayData = isFullBody ? (WORKOUT_DATA[day] || {}) : (SPLIT_DATA[split]?.[day] || {})
   switch (mode) {
     case WORKOUT_MODES.GYM_ONLY:  return dayData.gym  || []
@@ -127,7 +125,7 @@ const MUSCLE_FILTERS = [
   { key: 'glutes',    label: 'Glutes',         match: ['glute', 'hip'] },
 ]
 
-const SPLIT_ORDER = [SPLITS.FULL_BODY, SPLITS.PPL, SPLITS.UPPER_LOWER, SPLITS.BRO_SPLIT, SPLITS.ARNOLD, SPLITS.RECOVERY, SPLITS.CARDIO, SPLITS.YOGA, SPLITS.REST_DAY]
+const SPLIT_ORDER = [SPLITS.FULL_BODY, SPLITS.MUSCLEWIKI, SPLITS.PPL, SPLITS.UPPER_LOWER, SPLITS.BRO_SPLIT, SPLITS.ARNOLD, SPLITS.RECOVERY, SPLITS.CARDIO, SPLITS.YOGA, SPLITS.REST_DAY]
 
 const WEEK_DAYS = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday']
 
@@ -224,7 +222,7 @@ export default function Programs() {
         <div className="mt-3 space-y-1">
           {WEEK_DAYS.map(d => {
             const label = splitMeta.dayLabels[d]
-            const isRest = d === 'sunday'
+            const isRest = isSplitRestDay(selSplit, d)
             return (
               <div key={d} className="flex items-baseline gap-2">
                 <span className="text-muted text-xs w-6 flex-shrink-0 capitalize font-mono">{d.slice(0,3)}</span>
@@ -371,7 +369,7 @@ export default function Programs() {
             onClick={() => setSelDay(d.key)}
             className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
               selDay === d.key
-                ? d.key === 'sunday'
+                ? (d.key !== 'all' && isSplitRestDay(selSplit, d.key))
                   ? 'bg-muted text-white border-muted'
                   : `${splitMeta.activeBg}`
                 : 'bg-card text-muted border-line'
@@ -400,11 +398,11 @@ export default function Programs() {
       </div>
 
       {/* Rest day message — Sunday always, or all days when split is rest_day */}
-      {(selDay === 'sunday' || selSplit === SPLITS.REST_DAY) ? (
+      {(selDay !== 'all' && isSplitRestDay(selSplit, selDay)) ? (
         <div className="bg-card border border-line rounded-xl p-6 text-center">
           <p className="text-2xl mb-2">😴</p>
           <p className="text-white font-semibold text-sm">
-            {selSplit === SPLITS.REST_DAY ? 'Full Rest — No Training' : 'Sunday — Rest Day'}
+            {selSplit === SPLITS.REST_DAY ? 'Full Rest — No Training' : `${splitMeta.dayLabels[selDay]}`}
           </p>
           <p className="text-muted text-xs mt-1">
             {selSplit === SPLITS.REST_DAY

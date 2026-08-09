@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { getPRs } from '../hooks/useProgress'
 import { getWorkoutStreak, getBestStreak } from '../services/workoutService'
-import { getTodayKey, WORKOUT_DATA, DAY_LABELS, isRestDay } from '../data/workouts'
-import { SPLITS, SPLIT_META, SPLIT_DATA } from '../data/splits'
+import { getTodayKey, WORKOUT_DATA, DAY_LABELS } from '../data/workouts'
+import { SPLITS, SPLIT_META, SPLIT_DATA, isSplitRestDay } from '../data/splits'
 import { WORKOUT_MODES, MODE_LABELS, MODE_GOALS } from '../data/programs'
 import { GOAL_META } from '../data/variations'
 import { useWorkoutPlan } from '../hooks/useWorkoutPlan'
@@ -74,7 +74,7 @@ export default function Home() {
       </div>
 
       {/* Today's workout links */}
-      {isRestDay(todayKey) ? (
+      {isSplitRestDay(split, todayKey) ? (
         <div className="bg-card border border-line rounded-xl p-4 text-center">
           <p className="text-2xl mb-2">😴</p>
           <p className="text-white font-semibold">Rest Day</p>
