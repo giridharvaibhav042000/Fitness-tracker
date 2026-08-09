@@ -1,3 +1,5 @@
+import { WORKOUT_DATA } from './workouts'
+
 // ─── Shared cali snippets reused across splits ────────────────────────────────
 const PUSH_CALI = [
   { name: 'Standard Push-Ups',  compulsory: true,  sets: 3, reps: '15-20',  rest: 45, muscle: 'Chest, Triceps',      youtube: 'https://youtu.be/_l3ySVKYVJ8' },
@@ -906,4 +908,11 @@ export const SPLIT_DATA = {
     },
     sunday: { gym: [], cali: [], cardio: { type: 'Rest Day', duration: '20-30 min', details: 'Light walk only', youtube: '' } },
   },
+}
+
+export function isSplitRestDay(split, day) {
+  const dayData = (!split || split === SPLITS.FULL_BODY)
+    ? (WORKOUT_DATA[day] || {})
+    : (SPLIT_DATA[split]?.[day] || {})
+  return (dayData.gym || []).length === 0 && (dayData.cali || []).length === 0
 }

@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { SPLITS, SPLIT_META, SPLIT_DATA } from '../splits'
+import { SPLITS, SPLIT_META, SPLIT_DATA, isSplitRestDay } from '../splits'
 
 describe('musclewiki_5day split', () => {
   test('SPLITS has a MUSCLEWIKI key pointing at musclewiki_5day', () => {
@@ -48,5 +48,29 @@ describe('musclewiki_5day split', () => {
         expect(typeof ex.muscle).toBe('string')
       }
     }
+  })
+})
+
+describe('isSplitRestDay', () => {
+  test('musclewiki_5day: monday and sunday are rest, tuesday is not', () => {
+    expect(isSplitRestDay(SPLITS.MUSCLEWIKI, 'monday')).toBe(true)
+    expect(isSplitRestDay(SPLITS.MUSCLEWIKI, 'sunday')).toBe(true)
+    expect(isSplitRestDay(SPLITS.MUSCLEWIKI, 'tuesday')).toBe(false)
+  })
+
+  test('full_body (WORKOUT_DATA): sunday is rest, monday is not', () => {
+    expect(isSplitRestDay(SPLITS.FULL_BODY, 'sunday')).toBe(true)
+    expect(isSplitRestDay(SPLITS.FULL_BODY, 'monday')).toBe(false)
+  })
+
+  test('rest_day split: every day is rest', () => {
+    for (const day of ['monday','tuesday','wednesday','thursday','friday','saturday','sunday']) {
+      expect(isSplitRestDay(SPLITS.REST_DAY, day)).toBe(true)
+    }
+  })
+
+  test('ppl split: sunday is rest, monday is not', () => {
+    expect(isSplitRestDay(SPLITS.PPL, 'sunday')).toBe(true)
+    expect(isSplitRestDay(SPLITS.PPL, 'monday')).toBe(false)
   })
 })
