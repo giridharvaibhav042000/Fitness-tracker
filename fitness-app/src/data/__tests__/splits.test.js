@@ -79,6 +79,13 @@ describe('musclewiki_5day split', () => {
     expect(allNames).toContain('Cable Hip Adduction')
   })
 
+  test('Dumbbell Lateral Raise added for side-delt width on every day that presses shoulders', () => {
+    const data = SPLIT_DATA[SPLITS.MUSCLEWIKI]
+    for (const day of ['tuesday', 'wednesday', 'thursday', 'saturday']) {
+      expect(data[day].gym.some(ex => ex.name === 'Dumbbell Lateral Raise')).toBe(true)
+    }
+  })
+
   test('every exercise has the required shape', () => {
     const data = SPLIT_DATA[SPLITS.MUSCLEWIKI]
     for (const day of ['tuesday', 'wednesday', 'thursday', 'friday', 'saturday']) {
