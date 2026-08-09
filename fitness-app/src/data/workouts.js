@@ -27,7 +27,8 @@ export const WORKOUT_DATA = {
       { name: 'Seated Cable Row', compulsory: false, sets: 3, reps: '10-12', rest: 75, muscle: 'Mid Back, Biceps', youtube: 'https://youtu.be/GZbfZ033f74' },
       { name: 'Cable Pushdown', compulsory: false, sets: 3, reps: '12-15', rest: 45, muscle: 'Triceps', youtube: 'https://youtu.be/vB5OHsJ3EME' },
       { name: 'Cable Crunch', compulsory: false, sets: 3, reps: '12-15', rest: 30, muscle: 'Abs, Core', youtube: '' },
-      { name: 'Reverse Wrist Curl', compulsory: false, sets: 3, reps: '15-20', rest: 30, muscle: 'Forearms, Wrist Extensors', youtube: '' }
+      { name: 'Reverse Wrist Curl', compulsory: false, sets: 3, reps: '15-20', rest: 30, muscle: 'Forearms, Wrist Extensors', youtube: '' },
+      { name: 'Cable Hip Adduction', compulsory: false, sets: 3, reps: '12-15', rest: 30, muscle: 'Adductors, Inner Thigh', youtube: '' }
     ],
     cali: [
       { name: 'Dead Hang', compulsory: true, sets: 3, reps: '20-30s', rest: 60, muscle: 'Grip, Lats, Shoulder Health', youtube: 'https://youtu.be/B4n84Jn3oJE' },

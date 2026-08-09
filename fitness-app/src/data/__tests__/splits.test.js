@@ -14,6 +14,7 @@ const MUSCLE_GROUP_KEYWORDS = {
   Forearms: ['forearm', 'wrist', 'grip', 'pinch', 'roller'],
   Abs: ['abs', 'core', 'abdominal'],
   Obliques: ['oblique'],
+  Adductors: ['adductor', 'inner thigh', 'groin'],
   Glutes: ['glute'],
   Quads: ['quad'],
   Hamstrings: ['hamstring'],
@@ -117,7 +118,7 @@ describe('isSplitRestDay', () => {
   })
 })
 
-describe('weekly muscle group coverage (15 groups)', () => {
+describe('weekly muscle group coverage (16 groups)', () => {
   const ALL_GROUPS = Object.keys(MUSCLE_GROUP_KEYWORDS)
 
   test.each([
@@ -126,7 +127,8 @@ describe('weekly muscle group coverage (15 groups)', () => {
     ['upper_lower', SPLIT_DATA[SPLITS.UPPER_LOWER]],
     ['bro_split', SPLIT_DATA[SPLITS.BRO_SPLIT]],
     ['arnold', SPLIT_DATA[SPLITS.ARNOLD]],
-  ])('%s covers all 15 muscle groups across its week', (_name, dayData) => {
+    ['musclewiki_5day', SPLIT_DATA[SPLITS.MUSCLEWIKI]],
+  ])('%s covers all 16 muscle groups across its week', (_name, dayData) => {
     const covered = coveredGroups(dayData)
     const missing = ALL_GROUPS.filter(g => !covered.has(g))
     expect(missing).toEqual([])
