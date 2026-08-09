@@ -6,10 +6,14 @@ import * as Haptics from 'expo-haptics'
 import { useWorkout } from '../../../src/hooks/useWorkout'
 import { useProgress } from '../../../src/hooks/useProgress'
 import { useWorkoutMode } from '../../../src/hooks/useWorkoutMode'
+import { useWorkoutSplit } from '../../../src/hooks/useWorkoutSplit'
 import ExerciseCard from '../../../src/components/ExerciseCard'
 import SetLogger from '../../../src/components/SetLogger'
 import RestTimer from '../../../src/components/RestTimer'
-import { WORKOUT_DATA, DAY_LABELS, isRestDay } from '../../../src/data/workouts'
+import { WORKOUT_DATA, DAY_LABELS } from '../../../src/data/workouts'
+import { SPLITS, SPLIT_DATA, isSplitRestDay } from '../../../src/data/splits'
+
+const SPLIT_DATA_ANY = SPLIT_DATA as Record<string, any>
 
 type SetLoggerState = {
   exercise: any
@@ -21,6 +25,7 @@ type SetLoggerState = {
 export default function DayScreen() {
   const { day } = useLocalSearchParams<{ day: string }>()
   const { mode } = useWorkoutMode()
+  const { split } = useWorkoutSplit()
   const { session, logs, recordSet, editSet, getLastSet } = useWorkout(day, 'gym')
   const { newPR, checkAndSavePR } = useProgress()
 
@@ -29,9 +34,11 @@ export default function DayScreen() {
   const [restSeconds, setRestSeconds]   = useState<number | null>(null)
   const [showRest, setShowRest]         = useState(false)
 
-  // Determine which exercises to show based on mode
-  const dayData = WORKOUT_DATA[day as keyof typeof WORKOUT_DATA]
-  const isRest  = !dayData || isRestDay(day)
+  // Determine which exercises to show based on mode + active split
+  const dayData = split === SPLITS.FULL_BODY
+    ? WORKOUT_DATA[day as keyof typeof WORKOUT_DATA]
+    : SPLIT_DATA_ANY[split]?.[day as string]
+  const isRest  = !dayData || isSplitRestDay(split, day)
 
   const gymExercises  = dayData?.gym  ?? []
   const caliExercises = dayData?.cali ?? []
@@ -53,7 +60,7 @@ export default function DayScreen() {
     ).then(entries => {
       setLastSets(Object.fromEntries(entries))
     })
-  }, [session, day, mode])
+  }, [session, day, mode, split])
 
   const handleLogSet = useCallback((exercise: any, setNumber: number, weight: number, reps: number) => {
     setSetLoggerState({ exercise, setNumber, defaultWeight: weight, defaultReps: reps })
