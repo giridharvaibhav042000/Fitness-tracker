@@ -72,8 +72,9 @@ describe('Screen', () => {
     expect(refreshControl.props.refreshing).toBe(false)
 
     // Start the refresh (synchronously calls setRefreshing(true))
+    let refreshPromise!: void | Promise<void>
     act(() => {
-      refreshControl.props.onRefresh()
+      refreshPromise = refreshControl.props.onRefresh()
     })
 
     // At this point, handleRefresh has called setRefreshing(true) synchronously
@@ -84,7 +85,7 @@ describe('Screen', () => {
     // Resolve the callback and wait for the state reset inside act
     resolveCallback()
     await act(async () => {
-      await callbackPromise
+      await refreshPromise
     })
 
     // Check final state is reset to false
@@ -97,13 +98,7 @@ describe('Screen', () => {
     const callbackPromise = new Promise<void>((_, reject) => {
       rejectCallback = reject
     })
-    const onRefresh = jest.fn(async () => {
-      try {
-        await callbackPromise
-      } catch {
-        // Swallow rejection to prevent unhandled rejection warnings
-      }
-    })
+    const onRefresh = jest.fn(() => callbackPromise)
 
     let rendered
     act(() => {
@@ -118,8 +113,9 @@ describe('Screen', () => {
     expect(refreshControl.props.refreshing).toBe(false)
 
     // Start the refresh
+    let refreshPromise!: void | Promise<void>
     act(() => {
-      refreshControl.props.onRefresh()
+      refreshPromise = refreshControl.props.onRefresh()
     })
 
     // At this point, handleRefresh has called setRefreshing(true) synchronously
@@ -127,11 +123,12 @@ describe('Screen', () => {
     expect(refreshControl.props.refreshing).toBe(true)
     expect(onRefresh).toHaveBeenCalled()
 
-    // Reject the callback and wait for the finally block inside act
+    // Reject the callback - let rejection propagate to handleRefresh to test finally block
     rejectCallback('refresh failed')
+
+    // Wait for the promise to settle and catch the rejection
     await act(async () => {
-      // Wait for onRefresh to complete (including catching the rejection)
-      await new Promise(resolve => setTimeout(resolve, 10))
+      await refreshPromise?.catch(() => {})
     })
 
     // Check final state is reset to false even though callback rejected
