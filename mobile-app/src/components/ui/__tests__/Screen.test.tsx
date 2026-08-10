@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react-native'
-import { Text } from 'react-native'
+import TestRenderer, { act } from 'react-test-renderer'
+import { View, Text, ScrollView, RefreshControl } from 'react-native'
 import Screen from '../Screen'
+import { SPACING } from '../../../theme/tokens'
 
 describe('Screen', () => {
   it('renders its children', async () => {
@@ -21,5 +23,144 @@ describe('Screen', () => {
   it('omits the scroll view when scroll is false', async () => {
     await render(<Screen testID="s" scroll={false}><Text>hi</Text></Screen>)
     expect(screen.queryByTestId('screen-scroll')).toBeNull()
+  })
+
+  it('renders RefreshControl when onRefresh is supplied', () => {
+    const onRefresh = jest.fn(() => Promise.resolve())
+    let rendered
+    act(() => {
+      rendered = TestRenderer.create(
+        <Screen testID="s" onRefresh={onRefresh}>
+          <Text>content</Text>
+        </Screen>
+      )
+    })
+    const refreshControls = rendered!.root.findAllByType(RefreshControl)
+    expect(refreshControls.length).toBe(1)
+  })
+
+  it('omits RefreshControl when onRefresh is not supplied', () => {
+    let rendered
+    act(() => {
+      rendered = TestRenderer.create(
+        <Screen testID="s">
+          <Text>content</Text>
+        </Screen>
+      )
+    })
+    const refreshControls = rendered!.root.findAllByType(RefreshControl)
+    expect(refreshControls.length).toBe(0)
+  })
+
+  it('invokes onRefresh callback and resets refreshing state', async () => {
+    const onRefresh = jest.fn(() => Promise.resolve())
+    let rendered
+    act(() => {
+      rendered = TestRenderer.create(
+        <Screen testID="s" onRefresh={onRefresh}>
+          <Text>content</Text>
+        </Screen>
+      )
+    })
+
+    let refreshControl = rendered!.root.findByType(RefreshControl)
+    expect(refreshControl).toBeTruthy()
+
+    act(() => {
+      refreshControl.props.onRefresh()
+    })
+
+    expect(onRefresh).toHaveBeenCalled()
+
+    // Wait for the async callback and state update to complete
+    await new Promise(resolve => setTimeout(resolve, 100))
+
+    // Re-query to get updated props
+    refreshControl = rendered!.root.findByType(RefreshControl)
+    expect(refreshControl.props.refreshing).toBe(false)
+  })
+
+  it('resets refreshing state when onRefresh callback rejects', async () => {
+    const error = new Error('refresh failed')
+    const onRefresh = jest.fn(() => Promise.reject(error))
+    let rendered
+    act(() => {
+      rendered = TestRenderer.create(
+        <Screen testID="s" onRefresh={onRefresh}>
+          <Text>content</Text>
+        </Screen>
+      )
+    })
+
+    let refreshControl = rendered!.root.findByType(RefreshControl)
+    act(() => {
+      // Suppress unhandled rejection warning
+      refreshControl.props.onRefresh().catch(() => {})
+    })
+
+    expect(onRefresh).toHaveBeenCalled()
+
+    // Wait for the async callback and state update to complete
+    await new Promise(resolve => setTimeout(resolve, 100))
+
+    // Re-query to get updated props
+    refreshControl = rendered!.root.findByType(RefreshControl)
+    expect(refreshControl.props.refreshing).toBe(false)
+  })
+
+  it('applies padding when padded defaults to true', () => {
+    let rendered
+    act(() => {
+      rendered = TestRenderer.create(
+        <Screen testID="s">
+          <Text>content</Text>
+        </Screen>
+      )
+    })
+
+    const scrollView = rendered!.root.findByType(ScrollView)
+    expect(scrollView.props.contentContainerStyle.padding).toBe(SPACING.lg)
+  })
+
+  it('omits padding when padded is false', () => {
+    let rendered
+    act(() => {
+      rendered = TestRenderer.create(
+        <Screen testID="s" padded={false}>
+          <Text>content</Text>
+        </Screen>
+      )
+    })
+
+    const scrollView = rendered!.root.findByType(ScrollView)
+    expect(scrollView.props.contentContainerStyle.padding).toBe(0)
+  })
+
+  it('applies padding to View when scroll is false and padded defaults to true', () => {
+    let rendered
+    act(() => {
+      rendered = TestRenderer.create(
+        <Screen testID="s" scroll={false}>
+          <Text>content</Text>
+        </Screen>
+      )
+    })
+
+    const view = rendered!.root.findByType(View)
+    expect(view.props.style.padding).toBe(SPACING.lg)
+  })
+
+  it('omits padding from View when scroll is false and padded is false', () => {
+    let rendered
+    act(() => {
+      rendered = TestRenderer.create(
+        <Screen testID="s" scroll={false} padded={false}>
+          <Text>content</Text>
+        </Screen>
+      )
+    })
+
+    const view = rendered!.root.findByType(View)
+    expect(view.props.style.padding).toBe(0)
   })
 })
