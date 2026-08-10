@@ -37,7 +37,9 @@ Splitting here is deliberate: each phase produces working, testable software on 
 
 ### Task 1: Repair the test harness
 
-No tests can be written until Jest runs. `jest` itself is not installed, `jest-expo` is at 53.x against SDK 54, and `react-test-renderer` is 19.0.0 against React 19.1.0. There is no `test` script.
+No tests can be written until Jest runs. `jest` itself is not installed, `jest-expo` is at 53.x against SDK 54, and the renderer `@testing-library/react-native` 14 requires is absent. There is no `test` script.
+
+**Renderer note (corrected 2026-08-10 after Task 1 round 1):** RNTL 14.0.1 declares its peer dependencies as `{"jest":">=29.0.0","react":">=19.0.0","react-native":">=0.78","test-renderer":"^1.0.0"}`. It needs the standalone package **`test-renderer`**, *not* `react-test-renderer`. Installing `react-test-renderer` succeeds but leaves RNTL unable to resolve its renderer, failing with `Cannot find module 'test-renderer' from node_modules/@testing-library/react-native/dist/render.js`. Install `test-renderer@^1.0.0` and do not install `react-test-renderer`.
 
 Verified current state: `npx jest --listTests` fails with `Error: Cannot find module 'jest/package.json'`.
 
@@ -51,11 +53,17 @@ Verified current state: `npx jest --listTests` fails with `Error: Cannot find mo
 
 - [ ] **Step 1: Install the missing test dependencies**
 
-The repo has a pre-existing peer-dependency conflict between `react` 19.1.0 and `react-dom` 19.2.8, so `--legacy-peer-deps` is required. Pin `react-test-renderer` to the installed React version.
+The repo has a pre-existing peer-dependency conflict between `react` 19.1.0 and `react-dom` 19.2.8, so `--legacy-peer-deps` is required.
 
 ```bash
 cd mobile-app
-npm install --save-dev --legacy-peer-deps jest@^29.7.0 jest-expo@~54.0.17 react-test-renderer@19.1.0
+npm install --save-dev --legacy-peer-deps jest@^29.7.0 jest-expo@~54.0.17 test-renderer@^1.0.0
+```
+
+If `react-test-renderer` was installed by an earlier attempt, remove it — RNTL 14 does not use it and it would sit unused:
+
+```bash
+npm uninstall --save-dev --legacy-peer-deps react-test-renderer
 ```
 
 - [ ] **Step 2: Add the test script**
@@ -92,15 +100,39 @@ describe('test harness', () => {
 })
 ```
 
-- [ ] **Step 5: Run it and confirm the harness works**
+- [ ] **Step 5: Write a component smoke test**
+
+The arithmetic test above proves Jest runs, but not that a TSX component using NativeWind `className` props transforms and renders — which is what every later task's tests actually do, and what Step 3's `transformIgnorePatterns` change exists to enable. Prove it against an existing component.
+
+Create `mobile-app/src/components/__tests__/harness.test.tsx`:
+
+```typescript
+import { render, screen } from '@testing-library/react-native'
+import MacroBar from '../MacroBar'
+
+describe('test harness', () => {
+  it('renders a component that uses NativeWind className props', () => {
+    render(<MacroBar label="Protein" value={50} target={100} color="#3987e5" />)
+    expect(screen.getByText('Protein')).toBeTruthy()
+  })
+})
+```
+
+This file is a permanent regression guard on the harness, not a throwaway — keep it.
+
+- [ ] **Step 6: Run both and confirm the harness works**
 
 Run: `cd mobile-app && npm test`
-Expected: PASS, 1 test. If it still reports `Cannot find module 'jest/package.json'`, the install in Step 1 did not take — re-run it before continuing.
+Expected: PASS, 2 suites, 2 tests, no warnings.
 
-- [ ] **Step 6: Commit**
+Two failures to recognize:
+- `Cannot find module 'jest/package.json'` — the Step 1 install did not take; re-run it.
+- `Cannot find module 'test-renderer' from node_modules/@testing-library/react-native/dist/render.js` — `test-renderer` is missing or `react-test-renderer` was installed in its place. See the renderer note at the top of this task.
+
+- [ ] **Step 7: Commit**
 
 ```bash
-git add mobile-app/package.json mobile-app/package-lock.json mobile-app/src/theme/__tests__/smoke.test.ts
+git add mobile-app/package.json mobile-app/package-lock.json mobile-app/src/theme/__tests__/smoke.test.ts mobile-app/src/components/__tests__/harness.test.tsx
 git commit -m "test: repair jest harness for SDK 54"
 ```
 
