@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { useNutrition } from '../../../src/hooks/useNutrition'
 import MacroBar from '../../../src/components/MacroBar'
+import { CHART_COLORS } from '../../../src/theme/tokens'
 
 const TARGETS = { protein: 180, carbs: 250, fats: 70 }
 
@@ -35,9 +36,9 @@ export default function NutritionScreen() {
             <Text className="text-text font-display text-lg">Macros</Text>
             <Text className="text-primary font-mono text-sm">{Math.round(calories)} kcal</Text>
           </View>
-          <MacroBar label="Protein" value={totals.protein} target={TARGETS.protein} color="#60a5fa" />
-          <MacroBar label="Carbs"   value={totals.carbs}   target={TARGETS.carbs}   color="#fb923c" />
-          <MacroBar label="Fats"    value={totals.fats}    target={TARGETS.fats}    color="#facc15" />
+          <MacroBar label="Protein" value={totals.protein} target={TARGETS.protein} color={CHART_COLORS.protein} />
+          <MacroBar label="Carbs"   value={totals.carbs}   target={TARGETS.carbs}   color={CHART_COLORS.carbs} />
+          <MacroBar label="Fats"    value={totals.fats}    target={TARGETS.fats}    color={CHART_COLORS.fats} />
         </View>
 
         <View className="flex-row justify-between items-center mb-2">
