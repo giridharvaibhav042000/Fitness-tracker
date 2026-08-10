@@ -22,6 +22,7 @@
 - TypeScript runs in `strict` mode; no `any` in new files.
 - Every primitive accepts an optional `testID` and forwards it to its root element.
 - Tests assert structure, props, and accessibility — never resolved `className` output, because NativeWind class resolution is not reliable under jest-expo.
+- **Where a task's sample code contradicts these Global Constraints, the constraint governs** (ruling, 2026-08-10). The code written into each task was authored before the constraints were fully exercised and is not self-consistent everywhere. Add whatever token the constraint implies, use it, and treat the sample code as the thing to correct.
 - **Every prop in a component's interface gets at least one test** (ruling, 2026-08-10). The test code written into each task below is a floor, not a ceiling: where it leaves an interface prop unexercised, extend it. These primitives are imported by every screen in Phase 4, so an untested prop becomes a regression discovered late. Optional props need both the supplied and omitted case where the behavior differs.
 - **RNTL 14 is async** (verified against the installed package, 2026-08-10). Both `render()` and `fireEvent` return Promises:
   ```
@@ -250,6 +251,12 @@ export const TEXT = {
 } as const
 
 export const BORDER = '#2a2a2a'
+
+/** Elevation cues. Overlay is the top highlight on a raised surface. */
+export const ELEVATION = {
+  shadow: '#000000',
+  overlay: 'rgba(255,255,255,0.06)',
+} as const
 
 /** Delta and state cues. Always paired with an arrow, icon, or label — never colour alone. */
 export const STATUS = {
@@ -563,7 +570,7 @@ Create `mobile-app/src/components/ui/Card.tsx`:
 
 ```typescript
 import { View, Pressable, type ViewStyle } from 'react-native'
-import { SURFACES, SPACING, BORDER } from '../../theme/tokens'
+import { SURFACES, SPACING, BORDER, ELEVATION } from '../../theme/tokens'
 
 type Elevation = 'flat' | 'default' | 'elevated'
 
@@ -591,8 +598,8 @@ function styleFor(elevation: Elevation): ViewStyle {
   if (elevation !== 'elevated') return base
   return {
     ...base,
-    borderTopColor: 'rgba(255,255,255,0.06)',
-    shadowColor: '#000',
+    borderTopColor: ELEVATION.overlay,
+    shadowColor: ELEVATION.shadow,
     shadowOpacity: 0.3,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
