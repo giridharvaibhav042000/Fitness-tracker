@@ -53,7 +53,12 @@ describe('Screen', () => {
   })
 
   it('invokes onRefresh callback and resets refreshing state', async () => {
-    const onRefresh = jest.fn(() => Promise.resolve())
+    let resolveCallback!: () => void
+    const callbackPromise = new Promise<void>(resolve => {
+      resolveCallback = resolve
+    })
+    const onRefresh = jest.fn(() => callbackPromise)
+
     let rendered
     act(() => {
       rendered = TestRenderer.create(
@@ -64,25 +69,42 @@ describe('Screen', () => {
     })
 
     let refreshControl = rendered!.root.findByType(RefreshControl)
-    expect(refreshControl).toBeTruthy()
+    expect(refreshControl.props.refreshing).toBe(false)
 
+    // Start the refresh (synchronously calls setRefreshing(true))
     act(() => {
       refreshControl.props.onRefresh()
     })
 
+    // At this point, handleRefresh has called setRefreshing(true) synchronously
+    refreshControl = rendered!.root.findByType(RefreshControl)
+    expect(refreshControl.props.refreshing).toBe(true)
     expect(onRefresh).toHaveBeenCalled()
 
-    // Wait for the async callback and state update to complete
-    await new Promise(resolve => setTimeout(resolve, 100))
+    // Resolve the callback and wait for the state reset inside act
+    resolveCallback()
+    await act(async () => {
+      await callbackPromise
+    })
 
-    // Re-query to get updated props
+    // Check final state is reset to false
     refreshControl = rendered!.root.findByType(RefreshControl)
     expect(refreshControl.props.refreshing).toBe(false)
   })
 
   it('resets refreshing state when onRefresh callback rejects', async () => {
-    const error = new Error('refresh failed')
-    const onRefresh = jest.fn(() => Promise.reject(error))
+    let rejectCallback!: (reason: string) => void
+    const callbackPromise = new Promise<void>((_, reject) => {
+      rejectCallback = reject
+    })
+    const onRefresh = jest.fn(async () => {
+      try {
+        await callbackPromise
+      } catch {
+        // Swallow rejection to prevent unhandled rejection warnings
+      }
+    })
+
     let rendered
     act(() => {
       rendered = TestRenderer.create(
@@ -93,17 +115,26 @@ describe('Screen', () => {
     })
 
     let refreshControl = rendered!.root.findByType(RefreshControl)
+    expect(refreshControl.props.refreshing).toBe(false)
+
+    // Start the refresh
     act(() => {
-      // Suppress unhandled rejection warning
-      refreshControl.props.onRefresh().catch(() => {})
+      refreshControl.props.onRefresh()
     })
 
+    // At this point, handleRefresh has called setRefreshing(true) synchronously
+    refreshControl = rendered!.root.findByType(RefreshControl)
+    expect(refreshControl.props.refreshing).toBe(true)
     expect(onRefresh).toHaveBeenCalled()
 
-    // Wait for the async callback and state update to complete
-    await new Promise(resolve => setTimeout(resolve, 100))
+    // Reject the callback and wait for the finally block inside act
+    rejectCallback('refresh failed')
+    await act(async () => {
+      // Wait for onRefresh to complete (including catching the rejection)
+      await new Promise(resolve => setTimeout(resolve, 10))
+    })
 
-    // Re-query to get updated props
+    // Check final state is reset to false even though callback rejected
     refreshControl = rendered!.root.findByType(RefreshControl)
     expect(refreshControl.props.refreshing).toBe(false)
   })
