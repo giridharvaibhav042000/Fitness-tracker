@@ -1,4 +1,4 @@
-import { SURFACES, CHART_COLORS, CHART_CHROME, SPACING, TYPE } from '../tokens'
+import { SURFACES, CHART_COLORS, CHART_CHROME, SPACING, TYPE, BRAND, TEXT, STATUS, BORDER } from '../tokens'
 
 describe('tokens', () => {
   it('exposes the four-level surface ladder', () => {
@@ -23,6 +23,15 @@ describe('tokens', () => {
     expect(CHART_CHROME.surface).toBe(SURFACES.card)
   })
 
+  it('exposes the full chart chrome palette', () => {
+    expect(CHART_CHROME).toEqual({
+      surface: '#222222',
+      muted: '#898781',
+      grid: '#2c2c2a',
+      baseline: '#383835',
+    })
+  })
+
   it('exposes only the 4/8/12/16/24 spacing rhythm', () => {
     expect(Object.values(SPACING)).toEqual([4, 8, 12, 16, 24])
   })
@@ -36,5 +45,31 @@ describe('tokens', () => {
       label: 11,
       caption: 12,
     })
+  })
+
+  it('exposes the brand colors', () => {
+    expect(BRAND).toEqual({
+      primary: '#f97316',
+      accent: '#facc15',
+    })
+  })
+
+  it('exposes the text color hierarchy', () => {
+    expect(TEXT).toEqual({
+      primary: '#f5f5f5',
+      soft: '#a1a1aa',
+      muted: '#52525b',
+    })
+  })
+
+  it('exposes the status colors', () => {
+    expect(STATUS).toEqual({
+      good: '#0ca30c',
+      bad: '#d03b3b',
+    })
+  })
+
+  it('exposes the border color', () => {
+    expect(BORDER).toBe('#2a2a2a')
   })
 })
