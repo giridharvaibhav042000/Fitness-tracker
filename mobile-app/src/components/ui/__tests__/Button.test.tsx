@@ -1,11 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react-native'
 import Button from '../Button'
-import { BRAND, SURFACES, TEXT } from '../../../theme/tokens'
-
-function flattenStyle(styleProp: unknown): Record<string, unknown> {
-  const resolved = typeof styleProp === 'function' ? styleProp({ pressed: false }) : styleProp
-  return Array.isArray(resolved) ? Object.assign({}, ...resolved.filter(Boolean)) : (resolved as Record<string, unknown>)
-}
+import { BRAND, SURFACES, TEXT, INTERACTION } from '../../../theme/tokens'
+import { flattenStyle, pressableStyleOf } from '../../../test-utils/styleHelpers'
 
 describe('Button', () => {
   it('renders its label', async () => {
@@ -68,6 +64,20 @@ describe('Button', () => {
     expect(screen.getByText('Save').props.style).toEqual(
       expect.objectContaining({ color: TEXT.soft })
     )
+  })
+
+  it('dims the pressed state with the shared interaction tokens', () => {
+    const style = pressableStyleOf(<Button label="Save" onPress={() => {}} testID="b" />, 'b')
+    const flat = flattenStyle(style, { pressed: true })
+    expect(flat.opacity).toBe(INTERACTION.pressedOpacity)
+    expect(flat.transform).toEqual([{ scale: INTERACTION.pressedScale }])
+  })
+
+  it('does not apply pressed feedback while disabled', () => {
+    const style = pressableStyleOf(<Button label="Save" onPress={() => {}} disabled testID="b" />, 'b')
+    const flat = flattenStyle(style, { pressed: true })
+    expect(flat.opacity).toBe(INTERACTION.disabledOpacity)
+    expect(flat.transform).toBeUndefined()
   })
 
   it('distinguishes all three variants from one another', async () => {

@@ -29,9 +29,29 @@ describe('StatTile', () => {
     expect(screen.queryByTestId('t-delta')).toBeNull()
   })
 
+  it('omits the delta row when delta is exactly zero', async () => {
+    await render(<StatTile label="Weight" value={82.4} delta={0} testID="t" />)
+    expect(screen.queryByTestId('t-delta')).toBeNull()
+  })
+
   it('describes itself for screen readers', async () => {
     await render(<StatTile label="Day streak" value={7} testID="t" />)
     expect(screen.getByTestId('t').props.accessibilityLabel).toBe('Day streak: 7')
+  })
+
+  it('speaks an upward delta in the accessibility label', async () => {
+    await render(<StatTile label="Weight" value={82.4} unit="kg" delta={1.2} testID="t" />)
+    expect(screen.getByTestId('t').props.accessibilityLabel).toBe('Weight: 82.4 kg, up 1.2')
+  })
+
+  it('speaks a downward delta in the accessibility label', async () => {
+    await render(<StatTile label="Weight" value={82.4} unit="kg" delta={-1.2} testID="t" />)
+    expect(screen.getByTestId('t').props.accessibilityLabel).toBe('Weight: 82.4 kg, down 1.2')
+  })
+
+  it('speaks no delta when delta is zero', async () => {
+    await render(<StatTile label="Weight" value={82.4} unit="kg" delta={0} testID="t" />)
+    expect(screen.getByTestId('t').props.accessibilityLabel).toBe('Weight: 82.4 kg')
   })
 
   it('reads a downward delta as good when deltaGoodWhen is down', async () => {

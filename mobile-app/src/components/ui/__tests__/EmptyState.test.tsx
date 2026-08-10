@@ -1,5 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react-native'
 import EmptyState from '../EmptyState'
+import { flattenStyle } from '../../../test-utils/styleHelpers'
 
 describe('EmptyState', () => {
   it('renders the message', async () => {
@@ -36,5 +37,14 @@ describe('EmptyState', () => {
     await render(<EmptyState icon="🍽️" message="No meals logged" actionLabel="Add meal" onAction={onAction} testID="e" />)
     await fireEvent.press(screen.getByTestId('e-action'))
     expect(onAction).toHaveBeenCalledTimes(1)
+  })
+
+  it('lets a caller style override the internal layout style', async () => {
+    await render(
+      <EmptyState icon="🍽️" message="No meals logged" testID="e" style={{ paddingVertical: 4, marginTop: 32 }} />
+    )
+    const flat = flattenStyle(screen.getByTestId('e').props.style)
+    expect(flat.paddingVertical).toBe(4)
+    expect(flat.marginTop).toBe(32)
   })
 })

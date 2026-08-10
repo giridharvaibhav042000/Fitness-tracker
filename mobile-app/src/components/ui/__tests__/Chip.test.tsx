@@ -1,5 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react-native'
 import Chip from '../Chip'
+import { INTERACTION } from '../../../theme/tokens'
+import { flattenStyle, pressableStyleOf } from '../../../test-utils/styleHelpers'
 
 describe('Chip', () => {
   it('renders its label', async () => {
@@ -30,8 +32,14 @@ describe('Chip', () => {
 
   it('meets the 44px minimum tap target', async () => {
     await render(<Chip label="Strength" onPress={() => {}} testID="c" />)
-    const style = screen.getByTestId('c').props.style
-    const flat = Array.isArray(style) ? Object.assign({}, ...style.filter(Boolean)) : style
+    const flat = flattenStyle(screen.getByTestId('c').props.style)
     expect(flat.minHeight).toBeGreaterThanOrEqual(44)
+  })
+
+  it('dims the pressed state with the shared interaction tokens', () => {
+    const style = pressableStyleOf(<Chip label="Strength" onPress={() => {}} testID="c" />, 'c')
+    const flat = flattenStyle(style, { pressed: true })
+    expect(flat.opacity).toBe(INTERACTION.pressedOpacity)
+    expect(flat.transform).toEqual([{ scale: INTERACTION.pressedScale }])
   })
 })

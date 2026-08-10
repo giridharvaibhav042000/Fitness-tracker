@@ -3,6 +3,7 @@ import TestRenderer, { act } from 'react-test-renderer'
 import { View, Text, ScrollView, RefreshControl } from 'react-native'
 import Screen from '../Screen'
 import { SPACING } from '../../../theme/tokens'
+import { flattenStyle } from '../../../test-utils/styleHelpers'
 
 describe('Screen', () => {
   it('renders its children', async () => {
@@ -16,13 +17,32 @@ describe('Screen', () => {
   })
 
   it('renders a scroll view by default', async () => {
-    await render(<Screen testID="s"><Text>hi</Text></Screen>)
+    await render(<Screen><Text>hi</Text></Screen>)
     expect(screen.getByTestId('screen-scroll')).toBeTruthy()
+  })
+
+  it('derives the scroll view testID from the screen testID', async () => {
+    await render(<Screen testID="s"><Text>hi</Text></Screen>)
+    expect(screen.getByTestId('s-scroll')).toBeTruthy()
+    expect(screen.queryByTestId('screen-scroll')).toBeNull()
   })
 
   it('omits the scroll view when scroll is false', async () => {
     await render(<Screen testID="s" scroll={false}><Text>hi</Text></Screen>)
+    expect(screen.queryByTestId('s-scroll')).toBeNull()
     expect(screen.queryByTestId('screen-scroll')).toBeNull()
+  })
+
+  it('applies a caller style to the root', async () => {
+    await render(<Screen testID="s" style={{ marginTop: 32 }}><Text>hi</Text></Screen>)
+    const flat = flattenStyle(screen.getByTestId('s').props.style)
+    expect(flat.marginTop).toBe(32)
+  })
+
+  it('applies a caller style to the root when scroll is false', async () => {
+    await render(<Screen testID="s" scroll={false} style={{ marginTop: 32 }}><Text>hi</Text></Screen>)
+    const flat = flattenStyle(screen.getByTestId('s').props.style)
+    expect(flat.marginTop).toBe(32)
   })
 
   it('renders RefreshControl when onRefresh is supplied', () => {
