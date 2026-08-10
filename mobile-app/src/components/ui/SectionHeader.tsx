@@ -1,14 +1,14 @@
 import { View, Text, Pressable } from 'react-native'
-import { SPACING } from '../../theme/tokens'
+import { SPACING, INTERACTION } from '../../theme/tokens'
 
-type Props = {
+export type SectionHeaderProps = {
   title: string
   actionLabel?: string
   onAction?: () => void
   testID?: string
 }
 
-export default function SectionHeader({ title, actionLabel, onAction, testID }: Props) {
+export default function SectionHeader({ title, actionLabel, onAction, testID }: SectionHeaderProps) {
   return (
     <View
       testID={testID}
@@ -20,8 +20,13 @@ export default function SectionHeader({ title, actionLabel, onAction, testID }: 
           testID={testID ? `${testID}-action` : undefined}
           onPress={onAction}
           accessibilityRole="button"
-          hitSlop={SPACING.md}
-          style={{ minHeight: 44, justifyContent: 'center' }}
+          hitSlop={INTERACTION.hitSlop}
+          style={({ pressed }) => [
+            { minHeight: 44, justifyContent: 'center' },
+            pressed
+              ? { opacity: INTERACTION.pressedOpacity, transform: [{ scale: INTERACTION.pressedScale }] }
+              : null,
+          ]}
         >
           <Text className="text-primary font-body text-xs">{actionLabel}</Text>
         </Pressable>

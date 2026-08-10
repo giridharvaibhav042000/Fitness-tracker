@@ -1,18 +1,19 @@
-import { View, Text } from 'react-native'
+import { View, Text, type StyleProp, type ViewStyle } from 'react-native'
 import Button from './Button'
 import { SPACING } from '../../theme/tokens'
 
-type Props = {
+export type EmptyStateProps = {
   icon: string
   message: string
   actionLabel?: string
   onAction?: () => void
   testID?: string
+  style?: StyleProp<ViewStyle>
 }
 
-export default function EmptyState({ icon, message, actionLabel, onAction, testID }: Props) {
+export default function EmptyState({ icon, message, actionLabel, onAction, testID, style }: EmptyStateProps) {
   return (
-    <View testID={testID} style={{ alignItems: 'center', paddingVertical: SPACING.xl * 2 }}>
+    <View testID={testID} style={[{ alignItems: 'center', paddingVertical: SPACING.xl * 2 }, style]}>
       <Text
         testID={testID ? `${testID}-icon` : undefined}
         accessibilityElementsHidden

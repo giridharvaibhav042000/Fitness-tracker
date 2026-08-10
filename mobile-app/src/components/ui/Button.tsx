@@ -1,9 +1,9 @@
 import { Pressable, Text, type ViewStyle } from 'react-native'
-import { BRAND, SPACING, SURFACES, TEXT } from '../../theme/tokens'
+import { BRAND, SPACING, SURFACES, TEXT, INTERACTION } from '../../theme/tokens'
 
 type Variant = 'primary' | 'secondary' | 'ghost'
 
-type Props = {
+export type ButtonProps = {
   label: string
   onPress: () => void
   variant?: Variant
@@ -23,7 +23,7 @@ const LABEL_COLOR: Record<Variant, string> = {
   ghost: TEXT.soft,
 }
 
-export default function Button({ label, onPress, variant = 'primary', disabled = false, testID }: Props) {
+export default function Button({ label, onPress, variant = 'primary', disabled = false, testID }: ButtonProps) {
   return (
     <Pressable
       testID={testID}
@@ -38,10 +38,12 @@ export default function Button({ label, onPress, variant = 'primary', disabled =
           justifyContent: 'center',
           paddingHorizontal: SPACING.lg,
           borderRadius: 12,
-          opacity: disabled ? 0.4 : 1,
+          opacity: disabled ? INTERACTION.disabledOpacity : 1,
         },
         CONTAINER[variant],
-        pressed && !disabled ? { transform: [{ scale: 0.98 }] } : null,
+        pressed && !disabled
+          ? { opacity: INTERACTION.pressedOpacity, transform: [{ scale: INTERACTION.pressedScale }] }
+          : null,
       ]}
     >
       <Text className="font-display text-base" style={{ color: LABEL_COLOR[variant] }}>{label}</Text>

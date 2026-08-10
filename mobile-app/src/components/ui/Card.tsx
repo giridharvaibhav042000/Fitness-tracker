@@ -1,15 +1,16 @@
-import { View, Pressable, type ViewStyle } from 'react-native'
-import { SURFACES, SPACING, BORDER, ELEVATION } from '../../theme/tokens'
+import { View, Pressable, type StyleProp, type ViewStyle } from 'react-native'
+import { SURFACES, SPACING, BORDER, ELEVATION, INTERACTION } from '../../theme/tokens'
 
 type Elevation = 'flat' | 'default' | 'elevated'
 
-type Props = {
+export type CardProps = {
   children: React.ReactNode
   elevation?: Elevation
   onPress?: () => void
   testID?: string
   accessible?: boolean
   accessibilityLabel?: string
+  style?: StyleProp<ViewStyle>
 }
 
 const SURFACE_BY_ELEVATION: Record<Elevation, string> = {
@@ -45,12 +46,18 @@ export default function Card({
   testID,
   accessible,
   accessibilityLabel,
-}: Props) {
-  const style = styleFor(elevation)
+  style,
+}: CardProps) {
+  const surfaceStyle = styleFor(elevation)
 
   if (!onPress) {
     return (
-      <View style={style} testID={testID} accessible={accessible} accessibilityLabel={accessibilityLabel}>
+      <View
+        style={[surfaceStyle, style]}
+        testID={testID}
+        accessible={accessible}
+        accessibilityLabel={accessibilityLabel}
+      >
         {children}
       </View>
     )
@@ -63,7 +70,13 @@ export default function Card({
       accessibilityRole="button"
       accessible={accessible}
       accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [style, pressed && { opacity: 0.7, transform: [{ scale: 0.99 }] }]}
+      style={({ pressed }) => [
+        surfaceStyle,
+        pressed
+          ? { opacity: INTERACTION.pressedOpacity, transform: [{ scale: INTERACTION.pressedScale }] }
+          : null,
+        style,
+      ]}
     >
       {children}
     </Pressable>

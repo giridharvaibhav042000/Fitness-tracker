@@ -2,7 +2,7 @@ import { View, Text } from 'react-native'
 import Card from './Card'
 import { BRAND, STATUS, TYPE, SPACING } from '../../theme/tokens'
 
-type Props = {
+export type StatTileProps = {
   label: string
   value: number | string
   unit?: string
@@ -20,18 +20,24 @@ export default function StatTile({
   deltaGoodWhen = 'up',
   accent = 'primary',
   testID,
-}: Props) {
+}: StatTileProps) {
   const valueColor = accent === 'primary' ? BRAND.primary : BRAND.accent
-  const accessibilityLabel = `${label}: ${value}${unit ? ` ${unit}` : ''}`
 
   let deltaColor: string = STATUS.good
   let deltaText = ''
+  // The arrow glyph is the secondary encoding that makes the red/green STATUS pair
+  // legal for colour-blind users. `accessible` on the Card collapses descendants into
+  // one node, so the delta has to be spoken here or it is lost entirely.
+  let spokenDelta = ''
   if (delta !== undefined && delta !== 0) {
     const up = delta > 0
     const good = deltaGoodWhen === 'up' ? up : !up
     deltaColor = good ? STATUS.good : STATUS.bad
     deltaText = `${up ? '▲' : '▼'} ${Math.abs(delta)}`
+    spokenDelta = `, ${up ? 'up' : 'down'} ${Math.abs(delta)}`
   }
+
+  const accessibilityLabel = `${label}: ${value}${unit ? ` ${unit}` : ''}${spokenDelta}`
 
   return (
     <Card testID={testID} accessible accessibilityLabel={accessibilityLabel}>
