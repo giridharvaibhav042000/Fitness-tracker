@@ -22,6 +22,12 @@
 - TypeScript runs in `strict` mode; no `any` in new files.
 - Every primitive accepts an optional `testID` and forwards it to its root element.
 - Tests assert structure, props, and accessibility — never resolved `className` output, because NativeWind class resolution is not reliable under jest-expo.
+- **RNTL 14 is async** (verified against the installed package, 2026-08-10). Both `render()` and `fireEvent` return Promises:
+  ```
+  export declare function render<T>(element, options?): Promise<{...}>
+  var press: (instance: TestInstance, eventProps?: EventProps) => Promise<void>
+  ```
+  Every `it()` that renders must be `async`, and every `render(...)` and `fireEvent.*(...)` call must be `await`ed. Forgetting the `await` produces a test that races its own assertions and passes or fails nondeterministically. The test code in each task below already reflects this.
 
 ## Phase scope
 
@@ -111,8 +117,8 @@ import { render, screen } from '@testing-library/react-native'
 import MacroBar from '../MacroBar'
 
 describe('test harness', () => {
-  it('renders a component that uses NativeWind className props', () => {
-    render(<MacroBar label="Protein" value={50} target={100} color="#3987e5" />)
+  it('renders a component that uses NativeWind className props', async () => {
+    await render(<MacroBar label="Protein" value={50} target={100} color="#3987e5" />)
     expect(screen.getByText('Protein')).toBeTruthy()
   })
 })
@@ -378,23 +384,23 @@ import { Text } from 'react-native'
 import Screen from '../Screen'
 
 describe('Screen', () => {
-  it('renders its children', () => {
-    render(<Screen><Text>hello</Text></Screen>)
+  it('renders its children', async () => {
+    await render(<Screen><Text>hello</Text></Screen>)
     expect(screen.getByText('hello')).toBeTruthy()
   })
 
-  it('forwards testID to the root', () => {
-    render(<Screen testID="my-screen"><Text>hi</Text></Screen>)
+  it('forwards testID to the root', async () => {
+    await render(<Screen testID="my-screen"><Text>hi</Text></Screen>)
     expect(screen.getByTestId('my-screen')).toBeTruthy()
   })
 
-  it('renders a scroll view by default', () => {
-    render(<Screen testID="s"><Text>hi</Text></Screen>)
+  it('renders a scroll view by default', async () => {
+    await render(<Screen testID="s"><Text>hi</Text></Screen>)
     expect(screen.getByTestId('screen-scroll')).toBeTruthy()
   })
 
-  it('omits the scroll view when scroll is false', () => {
-    render(<Screen testID="s" scroll={false}><Text>hi</Text></Screen>)
+  it('omits the scroll view when scroll is false', async () => {
+    await render(<Screen testID="s" scroll={false}><Text>hi</Text></Screen>)
     expect(screen.queryByTestId('screen-scroll')).toBeNull()
   })
 })
@@ -515,31 +521,31 @@ function backgroundOf(testID: string) {
 }
 
 describe('Card', () => {
-  it('renders its children', () => {
-    render(<Card><Text>content</Text></Card>)
+  it('renders its children', async () => {
+    await render(<Card><Text>content</Text></Card>)
     expect(screen.getByText('content')).toBeTruthy()
   })
 
-  it('uses the card surface by default', () => {
-    render(<Card testID="c"><Text>x</Text></Card>)
+  it('uses the card surface by default', async () => {
+    await render(<Card testID="c"><Text>x</Text></Card>)
     expect(backgroundOf('c')).toBe(SURFACES.card)
   })
 
-  it('uses the elevated surface when elevation is elevated', () => {
-    render(<Card testID="c" elevation="elevated"><Text>x</Text></Card>)
+  it('uses the elevated surface when elevation is elevated', async () => {
+    await render(<Card testID="c" elevation="elevated"><Text>x</Text></Card>)
     expect(backgroundOf('c')).toBe(SURFACES.cardElevated)
   })
 
-  it('is a button and fires onPress when pressable', () => {
+  it('is a button and fires onPress when pressable', async () => {
     const onPress = jest.fn()
-    render(<Card testID="c" onPress={onPress}><Text>x</Text></Card>)
+    await render(<Card testID="c" onPress={onPress}><Text>x</Text></Card>)
     expect(screen.getByTestId('c').props.accessibilityRole).toBe('button')
-    fireEvent.press(screen.getByTestId('c'))
+    await fireEvent.press(screen.getByTestId('c'))
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 
-  it('is not a button when not pressable', () => {
-    render(<Card testID="c"><Text>x</Text></Card>)
+  it('is not a button when not pressable', async () => {
+    await render(<Card testID="c"><Text>x</Text></Card>)
     expect(screen.getByTestId('c').props.accessibilityRole).toBeUndefined()
   })
 })
@@ -660,34 +666,34 @@ import { render, screen } from '@testing-library/react-native'
 import StatTile from '../StatTile'
 
 describe('StatTile', () => {
-  it('renders label and value', () => {
-    render(<StatTile label="Day streak" value={7} />)
+  it('renders label and value', async () => {
+    await render(<StatTile label="Day streak" value={7} />)
     expect(screen.getByText('Day streak')).toBeTruthy()
     expect(screen.getByText('7')).toBeTruthy()
   })
 
-  it('renders the unit when given', () => {
-    render(<StatTile label="Weight" value={82.4} unit="kg" />)
+  it('renders the unit when given', async () => {
+    await render(<StatTile label="Weight" value={82.4} unit="kg" />)
     expect(screen.getByText('kg')).toBeTruthy()
   })
 
-  it('renders a positive delta with an up arrow', () => {
-    render(<StatTile label="Weight" value={82.4} delta={1.2} />)
+  it('renders a positive delta with an up arrow', async () => {
+    await render(<StatTile label="Weight" value={82.4} delta={1.2} />)
     expect(screen.getByText('▲ 1.2')).toBeTruthy()
   })
 
-  it('renders a negative delta with a down arrow', () => {
-    render(<StatTile label="Weight" value={82.4} delta={-1.2} />)
+  it('renders a negative delta with a down arrow', async () => {
+    await render(<StatTile label="Weight" value={82.4} delta={-1.2} />)
     expect(screen.getByText('▼ 1.2')).toBeTruthy()
   })
 
-  it('omits the delta row when delta is undefined', () => {
-    render(<StatTile label="Weight" value={82.4} testID="t" />)
+  it('omits the delta row when delta is undefined', async () => {
+    await render(<StatTile label="Weight" value={82.4} testID="t" />)
     expect(screen.queryByTestId('t-delta')).toBeNull()
   })
 
-  it('describes itself for screen readers', () => {
-    render(<StatTile label="Day streak" value={7} testID="t" />)
+  it('describes itself for screen readers', async () => {
+    await render(<StatTile label="Day streak" value={7} testID="t" />)
     expect(screen.getByTestId('t').props.accessibilityLabel).toBe('Day streak: 7')
   })
 })
@@ -810,20 +816,20 @@ import { render, screen, fireEvent } from '@testing-library/react-native'
 import SectionHeader from '../SectionHeader'
 
 describe('SectionHeader', () => {
-  it('renders the title', () => {
-    render(<SectionHeader title="Personal Records" />)
+  it('renders the title', async () => {
+    await render(<SectionHeader title="Personal Records" />)
     expect(screen.getByText('Personal Records')).toBeTruthy()
   })
 
-  it('renders no action when none is given', () => {
-    render(<SectionHeader title="Meals" testID="h" />)
+  it('renders no action when none is given', async () => {
+    await render(<SectionHeader title="Meals" testID="h" />)
     expect(screen.queryByTestId('h-action')).toBeNull()
   })
 
-  it('fires onAction when the action is pressed', () => {
+  it('fires onAction when the action is pressed', async () => {
     const onAction = jest.fn()
-    render(<SectionHeader title="Meals" actionLabel="Add" onAction={onAction} testID="h" />)
-    fireEvent.press(screen.getByTestId('h-action'))
+    await render(<SectionHeader title="Meals" actionLabel="Add" onAction={onAction} testID="h" />)
+    await fireEvent.press(screen.getByTestId('h-action'))
     expect(onAction).toHaveBeenCalledTimes(1)
   })
 })
@@ -836,27 +842,27 @@ import { render, screen, fireEvent } from '@testing-library/react-native'
 import Chip from '../Chip'
 
 describe('Chip', () => {
-  it('renders its label', () => {
-    render(<Chip label="Strength" onPress={() => {}} />)
+  it('renders its label', async () => {
+    await render(<Chip label="Strength" onPress={() => {}} />)
     expect(screen.getByText('Strength')).toBeTruthy()
   })
 
-  it('fires onPress', () => {
+  it('fires onPress', async () => {
     const onPress = jest.fn()
-    render(<Chip label="Strength" onPress={onPress} testID="c" />)
-    fireEvent.press(screen.getByTestId('c'))
+    await render(<Chip label="Strength" onPress={onPress} testID="c" />)
+    await fireEvent.press(screen.getByTestId('c'))
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 
-  it('reports selection state to screen readers', () => {
-    render(<Chip label="Strength" selected onPress={() => {}} testID="c" />)
+  it('reports selection state to screen readers', async () => {
+    await render(<Chip label="Strength" selected onPress={() => {}} testID="c" />)
     expect(screen.getByTestId('c').props.accessibilityState).toEqual(
       expect.objectContaining({ selected: true })
     )
   })
 
-  it('meets the 44px minimum tap target', () => {
-    render(<Chip label="Strength" onPress={() => {}} testID="c" />)
+  it('meets the 44px minimum tap target', async () => {
+    await render(<Chip label="Strength" onPress={() => {}} testID="c" />)
     const style = screen.getByTestId('c').props.style
     const flat = Array.isArray(style) ? Object.assign({}, ...style.filter(Boolean)) : style
     expect(flat.minHeight).toBeGreaterThanOrEqual(44)
@@ -990,34 +996,34 @@ import { render, screen, fireEvent } from '@testing-library/react-native'
 import Button from '../Button'
 
 describe('Button', () => {
-  it('renders its label', () => {
-    render(<Button label="Log weight" onPress={() => {}} />)
+  it('renders its label', async () => {
+    await render(<Button label="Log weight" onPress={() => {}} />)
     expect(screen.getByText('Log weight')).toBeTruthy()
   })
 
-  it('fires onPress', () => {
+  it('fires onPress', async () => {
     const onPress = jest.fn()
-    render(<Button label="Save" onPress={onPress} testID="b" />)
-    fireEvent.press(screen.getByTestId('b'))
+    await render(<Button label="Save" onPress={onPress} testID="b" />)
+    await fireEvent.press(screen.getByTestId('b'))
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 
-  it('does not fire onPress when disabled', () => {
+  it('does not fire onPress when disabled', async () => {
     const onPress = jest.fn()
-    render(<Button label="Save" onPress={onPress} disabled testID="b" />)
-    fireEvent.press(screen.getByTestId('b'))
+    await render(<Button label="Save" onPress={onPress} disabled testID="b" />)
+    await fireEvent.press(screen.getByTestId('b'))
     expect(onPress).not.toHaveBeenCalled()
   })
 
-  it('reports disabled state to screen readers', () => {
-    render(<Button label="Save" onPress={() => {}} disabled testID="b" />)
+  it('reports disabled state to screen readers', async () => {
+    await render(<Button label="Save" onPress={() => {}} disabled testID="b" />)
     expect(screen.getByTestId('b').props.accessibilityState).toEqual(
       expect.objectContaining({ disabled: true })
     )
   })
 
-  it('meets the 44px minimum tap target', () => {
-    render(<Button label="Save" onPress={() => {}} testID="b" />)
+  it('meets the 44px minimum tap target', async () => {
+    await render(<Button label="Save" onPress={() => {}} testID="b" />)
     const style = screen.getByTestId('b').props.style
     const flat = Array.isArray(style) ? Object.assign({}, ...style.filter(Boolean)) : style
     expect(flat.minHeight).toBeGreaterThanOrEqual(44)
@@ -1131,25 +1137,25 @@ import { render, screen, fireEvent } from '@testing-library/react-native'
 import EmptyState from '../EmptyState'
 
 describe('EmptyState', () => {
-  it('renders the message', () => {
-    render(<EmptyState icon="🏋️" message="No PRs yet" />)
+  it('renders the message', async () => {
+    await render(<EmptyState icon="🏋️" message="No PRs yet" />)
     expect(screen.getByText('No PRs yet')).toBeTruthy()
   })
 
-  it('hides the decorative icon from screen readers', () => {
-    render(<EmptyState icon="🏋️" message="No PRs yet" testID="e" />)
+  it('hides the decorative icon from screen readers', async () => {
+    await render(<EmptyState icon="🏋️" message="No PRs yet" testID="e" />)
     expect(screen.getByTestId('e-icon').props.accessibilityElementsHidden).toBe(true)
   })
 
-  it('renders no action when none is given', () => {
-    render(<EmptyState icon="🍽️" message="No meals logged" testID="e" />)
+  it('renders no action when none is given', async () => {
+    await render(<EmptyState icon="🍽️" message="No meals logged" testID="e" />)
     expect(screen.queryByTestId('e-action')).toBeNull()
   })
 
-  it('fires onAction when the action is pressed', () => {
+  it('fires onAction when the action is pressed', async () => {
     const onAction = jest.fn()
-    render(<EmptyState icon="🍽️" message="No meals logged" actionLabel="Add meal" onAction={onAction} testID="e" />)
-    fireEvent.press(screen.getByTestId('e-action'))
+    await render(<EmptyState icon="🍽️" message="No meals logged" actionLabel="Add meal" onAction={onAction} testID="e" />)
+    await fireEvent.press(screen.getByTestId('e-action'))
     expect(onAction).toHaveBeenCalledTimes(1)
   })
 })
@@ -1246,26 +1252,26 @@ import { Text } from 'react-native'
 import Sheet from '../Sheet'
 
 describe('Sheet', () => {
-  it('renders nothing when not visible', () => {
-    render(<Sheet visible={false} onClose={() => {}} title="Log weight"><Text>body</Text></Sheet>)
+  it('renders nothing when not visible', async () => {
+    await render(<Sheet visible={false} onClose={() => {}} title="Log weight"><Text>body</Text></Sheet>)
     expect(screen.queryByText('body')).toBeNull()
   })
 
-  it('renders title and children when visible', () => {
-    render(<Sheet visible onClose={() => {}} title="Log weight"><Text>body</Text></Sheet>)
+  it('renders title and children when visible', async () => {
+    await render(<Sheet visible onClose={() => {}} title="Log weight"><Text>body</Text></Sheet>)
     expect(screen.getByText('Log weight')).toBeTruthy()
     expect(screen.getByText('body')).toBeTruthy()
   })
 
-  it('fires onClose from the close control', () => {
+  it('fires onClose from the close control', async () => {
     const onClose = jest.fn()
-    render(<Sheet visible onClose={onClose} title="Log weight" testID="s"><Text>body</Text></Sheet>)
-    fireEvent.press(screen.getByTestId('s-close'))
+    await render(<Sheet visible onClose={onClose} title="Log weight" testID="s"><Text>body</Text></Sheet>)
+    await fireEvent.press(screen.getByTestId('s-close'))
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
-  it('labels the icon-only close control', () => {
-    render(<Sheet visible onClose={() => {}} title="Log weight" testID="s"><Text>body</Text></Sheet>)
+  it('labels the icon-only close control', async () => {
+    await render(<Sheet visible onClose={() => {}} title="Log weight" testID="s"><Text>body</Text></Sheet>)
     expect(screen.getByTestId('s-close').props.accessibilityLabel).toBe('Close')
   })
 })
