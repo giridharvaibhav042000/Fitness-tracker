@@ -21,17 +21,48 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundColor": "#0f0f0f"
       },
-      "package": "com.kilowott.fitnesstracker"
+      "package": "com.kilowott.fitnesstracker",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.INTERNET"
+      ]
     },
     "plugins": [
       "expo-router",
-      ["expo-camera", { "cameraPermission": "Allow Fitness Tracker to access your camera to analyse meals." }],
-      ["expo-notifications", { "color": "#a3e635" }],
-      ["expo-local-authentication", { "faceIDPermission": "Allow Fitness Tracker to use Face ID for login." }],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Fitness Tracker to access your camera to analyse meals."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#a3e635"
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow Fitness Tracker to use Face ID for login."
+        }
+      ],
       "expo-file-system"
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "621883cc-8275-49fa-b9fa-c53d562b5912"
+      }
+    },
+    "owner": "developervaibhav"
   }
 }
