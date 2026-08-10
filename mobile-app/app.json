@@ -63,6 +63,12 @@
         "projectId": "621883cc-8275-49fa-b9fa-c53d562b5912"
       }
     },
-    "owner": "developervaibhav"
+    "owner": "developervaibhav",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/621883cc-8275-49fa-b9fa-c53d562b5912"
+    }
   }
 }

@@ -1,0 +1,12 @@
+name: Build Android Development
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build_android_development:
+    name: Android development APK
+    type: build
+    params:
+      platform: android
+      profile: development

@@ -11,22 +11,21 @@
       "android": {
         "buildType": "apk"
       },
-      "ios": {
-        "simulator": true
-      },
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://ihvqmwckxpyzowcfexqd.supabase.co"
-      }
+      },
+      "environment": "development"
     },
-    "preview": {
+    "staging": {
       "distribution": "internal",
-      "channel": "preview",
+      "channel": "staging",
       "android": {
         "buildType": "apk"
       },
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://ihvqmwckxpyzowcfexqd.supabase.co"
-      }
+      },
+      "environment": "preview"
     },
     "production": {
       "channel": "production",
@@ -36,7 +35,8 @@
       },
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://ihvqmwckxpyzowcfexqd.supabase.co"
-      }
+      },
+      "environment": "production"
     }
   },
   "submit": {

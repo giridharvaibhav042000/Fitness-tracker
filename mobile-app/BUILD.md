@@ -28,7 +28,7 @@ This writes `extra.eas.projectId` into `app.json` and sets `owner` to your Expo 
 npx expo install expo-dev-client -- --legacy-peer-deps
 ```
 
-The `development` profile sets `developmentClient: true`, which produces a build that connects to a local Metro server. That build requires the `expo-dev-client` package, which is not currently a dependency. The `preview` and `production` profiles do not need it.
+The `development` profile sets `developmentClient: true`, which produces a build that connects to a local Metro server. That build requires the `expo-dev-client` package, which is not currently a dependency. The `staging` and `production` profiles do not need it.
 
 Note the `--legacy-peer-deps`: this repo has a pre-existing `react` 19.1.0 / `react-dom` 19.2.8 peer conflict, so every install here needs that flag or npm fails with ERESOLVE.
 
@@ -46,9 +46,29 @@ Only variables prefixed `EXPO_PUBLIC_` reach client code. The `VITE_`-prefixed e
 
 | Profile | Output | Distribution | Use for |
 |---|---|---|---|
-| `development` | Android APK, iOS simulator build | internal | Day-to-day development against a local Metro server. Needs `expo-dev-client`. |
-| `preview` | Android APK | internal | Sharing a standalone build with testers. Runs without Metro. |
+| `development` | Android APK | internal | Day-to-day development against a local Metro server. Needs `expo-dev-client`. |
+| `staging` | Android APK | internal | Sharing a standalone build with testers. Runs without Metro. |
 | `production` | Android App Bundle (`.aab`) | store | Play Store submission. `autoIncrement` bumps the version code each build. |
+
+All three profiles are Android-only. iOS was removed deliberately: it needs an Apple Developer account that is not configured, so an iOS job fails at credential setup rather than producing anything useful. Add it back when that account exists.
+
+## Workflows
+
+`.eas/workflows/` holds one manually-triggered workflow per profile:
+
+| File | Runs |
+|---|---|
+| `build-development.yml` | `development` profile, Android |
+| `build-staging.yml` | `staging` profile, Android |
+| `build-production.yml` | `production` profile, Android |
+
+Run one with:
+
+```bash
+eas workflow:run .eas/workflows/build-staging.yml
+```
+
+Each is `workflow_dispatch` only — nothing builds automatically on push. Add an `on: push:` trigger to a file if you want that, bearing in mind every trigger consumes build quota.
 
 `appVersionSource` is `remote`, so EAS owns the build number rather than `app.json`. Bump `version` in `app.json` for user-facing releases; leave the build number alone.
 
@@ -56,7 +76,7 @@ Only variables prefixed `EXPO_PUBLIC_` reach client code. The `VITE_`-prefixed e
 
 ```bash
 cd mobile-app
-eas build --profile preview --platform android
+eas build --profile staging --platform android
 ```
 
 Builds run on Expo's infrastructure, take roughly 10–20 minutes, and consume your EAS quota. The CLI prints a URL to download the artifact.
