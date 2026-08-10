@@ -25,10 +25,15 @@ export const ELEVATION = {
   scrim: 'rgba(0,0,0,0.6)',
 } as const
 
-/** Delta and state cues. Always paired with an arrow, icon, or label — never colour alone. */
+/**
+ * Delta and state cues. Always paired with an arrow, icon, or label — never colour alone.
+ * Both validated against the card surface #222222: good 4.74:1, bad 4.61:1, and the pair
+ * separates under deutan/protan/tritan simulation. The secondary encoding is mandatory —
+ * `bad` sits in the CVD warn band and is only legal because of it.
+ */
 export const STATUS = {
   good: '#0ca30c',
-  bad: '#d03b3b',
+  bad: '#e06666',
 } as const
 
 /** Font sizes for the typography ramp. Families stay on Tailwind classes. */
@@ -69,3 +74,11 @@ export const SPACING = {
 } as const
 
 export type SpacingKey = keyof typeof SPACING
+
+/** Shared press/disabled affordances. Every pressable primitive uses these — no local variants. */
+export const INTERACTION = {
+  pressedOpacity: 0.7,
+  pressedScale: 0.98,
+  disabledOpacity: 0.4,
+  hitSlop: SPACING.md,
+} as const

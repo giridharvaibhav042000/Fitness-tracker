@@ -18,7 +18,8 @@ module.exports = {
         text:      '#f5f5f5',
         soft:      '#a1a1aa',
         muted:     '#52525b',
-        danger:    '#ef4444',
+        // Mirrors STATUS.bad in src/theme/tokens.ts — that file is the origin.
+        danger:    '#e06666',
         protein:   '#3987e5',
         carbs:     '#199e70',
         fats:      '#c98500',

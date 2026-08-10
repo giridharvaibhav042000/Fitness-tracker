@@ -1,4 +1,4 @@
-import { SURFACES, CHART_COLORS, CHART_CHROME, SPACING, TYPE, BRAND, TEXT, STATUS, BORDER, ELEVATION } from '../tokens'
+import { SURFACES, CHART_COLORS, CHART_CHROME, SPACING, TYPE, BRAND, TEXT, STATUS, BORDER, ELEVATION, INTERACTION } from '../tokens'
 
 describe('tokens', () => {
   it('exposes the four-level surface ladder', () => {
@@ -65,12 +65,25 @@ describe('tokens', () => {
   it('exposes the status colors', () => {
     expect(STATUS).toEqual({
       good: '#0ca30c',
-      bad: '#d03b3b',
+      bad: '#e06666',
     })
   })
 
   it('exposes the border color', () => {
     expect(BORDER).toBe('#2a2a2a')
+  })
+
+  it('exposes the shared interaction affordances', () => {
+    expect(INTERACTION).toEqual({
+      pressedOpacity: 0.7,
+      pressedScale: 0.98,
+      disabledOpacity: 0.4,
+      hitSlop: 12,
+    })
+  })
+
+  it('derives the interaction hit slop from the spacing rhythm', () => {
+    expect(INTERACTION.hitSlop).toBe(SPACING.md)
   })
 
   it('exposes the elevation cues', () => {
