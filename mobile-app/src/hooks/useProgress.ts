@@ -23,6 +23,21 @@ export function useProgress() {
     })
   }, [])
 
+  useEffect(() => {
+    if (!user) return
+    supabase.from('personal_records').select('*').eq('user_id', user.id).then(async ({ data }) => {
+      if (!data?.length) return
+      const local = JSON.parse((await AsyncStorage.getItem(KEY_PR)) ?? '{}')
+      const merged = { ...local }
+      for (const r of data) {
+        const existing = merged[r.exercise_name]
+        if (detectPR({ weight: r.weight, reps: r.reps }, existing)) merged[r.exercise_name] = r
+      }
+      await AsyncStorage.setItem(KEY_PR, JSON.stringify(merged))
+      setPRs(merged)
+    })
+  }, [user])
+
   const checkAndSavePR = useCallback(async ({ exercise_name, weight, reps }: any) => {
     const existing = prs[exercise_name] ?? null
     if (!detectPR({ weight, reps }, existing)) return false

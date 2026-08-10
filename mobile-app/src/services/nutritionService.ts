@@ -34,6 +34,15 @@ export async function logMeal(userId: string, meal: object, date: string) {
   return entry
 }
 
+export async function hydrateFromSupabase(userId: string) {
+  const { data: remote } = await supabase.from('nutrition_logs').select('*').eq('user_id', userId)
+  if (!remote?.length) return
+  const local = await getAll()
+  const byId = new Map(local.map((l: any) => [l.id, l]))
+  for (const r of remote) byId.set(r.id, r)
+  await AsyncStorage.setItem(KEY_NUTRITION, JSON.stringify([...byId.values()]))
+}
+
 export async function deleteMeal(id: string) {
   const all = await getAll()
   await AsyncStorage.setItem(KEY_NUTRITION, JSON.stringify(all.filter((l: any) => l.id !== id)))

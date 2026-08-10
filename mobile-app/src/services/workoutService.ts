@@ -94,6 +94,27 @@ export async function updateSet(id: string, updates: { weight: number; reps: num
   if (error) await queueForSync('exercise_logs', updated.find((l: any) => l.id === id))
 }
 
+export async function hydrateFromSupabase(userId: string) {
+  const [{ data: remoteSessions }, { data: remoteLogs }] = await Promise.all([
+    supabase.from('workout_sessions').select('*').eq('user_id', userId),
+    supabase.from('exercise_logs').select('*, workout_sessions!inner(user_id)').eq('workout_sessions.user_id', userId),
+  ])
+
+  if (remoteSessions?.length) {
+    const local = await getSessions()
+    const byId = new Map(local.map((s: any) => [s.id, s]))
+    for (const s of remoteSessions) byId.set(s.id, s)
+    await AsyncStorage.setItem(KEY_SESSIONS, JSON.stringify([...byId.values()]))
+  }
+
+  if (remoteLogs?.length) {
+    const local = await getLogs()
+    const byId = new Map(local.map((l: any) => [l.id, l]))
+    for (const l of remoteLogs) byId.set(l.id, l)
+    await AsyncStorage.setItem(KEY_LOGS, JSON.stringify([...byId.values()]))
+  }
+}
+
 export async function getWorkoutStreak() {
   const sessions = await getSessions()
   const dates = new Set(sessions.map((s: any) => s.date))
