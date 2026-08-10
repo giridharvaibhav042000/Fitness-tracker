@@ -41,4 +41,14 @@ describe('Card', () => {
     await render(<Card testID="c"><Text>x</Text></Card>)
     expect(screen.getByTestId('c').props.accessibilityRole).toBeUndefined()
   })
+
+  it('threads accessible and accessibilityLabel onto the root', async () => {
+    await render(
+      <Card testID="c" accessible accessibilityLabel="A label">
+        <Text>x</Text>
+      </Card>
+    )
+    expect(screen.getByTestId('c').props.accessible).toBe(true)
+    expect(screen.getByTestId('c').props.accessibilityLabel).toBe('A label')
+  })
 })

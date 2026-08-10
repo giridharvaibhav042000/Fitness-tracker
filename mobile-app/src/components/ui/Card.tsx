@@ -8,6 +8,8 @@ type Props = {
   elevation?: Elevation
   onPress?: () => void
   testID?: string
+  accessible?: boolean
+  accessibilityLabel?: string
 }
 
 const SURFACE_BY_ELEVATION: Record<Elevation, string> = {
@@ -36,11 +38,22 @@ function styleFor(elevation: Elevation): ViewStyle {
   }
 }
 
-export default function Card({ children, elevation = 'default', onPress, testID }: Props) {
+export default function Card({
+  children,
+  elevation = 'default',
+  onPress,
+  testID,
+  accessible,
+  accessibilityLabel,
+}: Props) {
   const style = styleFor(elevation)
 
   if (!onPress) {
-    return <View style={style} testID={testID}>{children}</View>
+    return (
+      <View style={style} testID={testID} accessible={accessible} accessibilityLabel={accessibilityLabel}>
+        {children}
+      </View>
+    )
   }
 
   return (
@@ -48,6 +61,8 @@ export default function Card({ children, elevation = 'default', onPress, testID 
       testID={testID}
       onPress={onPress}
       accessibilityRole="button"
+      accessible={accessible}
+      accessibilityLabel={accessibilityLabel}
       style={({ pressed }) => [style, pressed && { opacity: 0.7, transform: [{ scale: 0.99 }] }]}
     >
       {children}
