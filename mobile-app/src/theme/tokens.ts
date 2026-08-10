@@ -18,6 +18,12 @@ export const TEXT = {
 
 export const BORDER = '#2a2a2a'
 
+/** Elevation cues. Overlay is the top highlight on a raised surface. */
+export const ELEVATION = {
+  shadow: '#000000',
+  overlay: 'rgba(255,255,255,0.06)',
+} as const
+
 /** Delta and state cues. Always paired with an arrow, icon, or label — never colour alone. */
 export const STATUS = {
   good: '#0ca30c',

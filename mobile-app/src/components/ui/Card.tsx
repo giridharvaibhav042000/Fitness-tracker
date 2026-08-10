@@ -1,5 +1,5 @@
 import { View, Pressable, type ViewStyle } from 'react-native'
-import { SURFACES, SPACING, BORDER } from '../../theme/tokens'
+import { SURFACES, SPACING, BORDER, ELEVATION } from '../../theme/tokens'
 
 type Elevation = 'flat' | 'default' | 'elevated'
 
@@ -27,8 +27,8 @@ function styleFor(elevation: Elevation): ViewStyle {
   if (elevation !== 'elevated') return base
   return {
     ...base,
-    borderTopColor: 'rgba(255,255,255,0.06)',
-    shadowColor: '#000',
+    borderTopColor: ELEVATION.overlay,
+    shadowColor: ELEVATION.shadow,
     shadowOpacity: 0.3,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },

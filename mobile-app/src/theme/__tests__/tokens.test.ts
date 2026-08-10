@@ -1,4 +1,4 @@
-import { SURFACES, CHART_COLORS, CHART_CHROME, SPACING, TYPE, BRAND, TEXT, STATUS, BORDER } from '../tokens'
+import { SURFACES, CHART_COLORS, CHART_CHROME, SPACING, TYPE, BRAND, TEXT, STATUS, BORDER, ELEVATION } from '../tokens'
 
 describe('tokens', () => {
   it('exposes the four-level surface ladder', () => {
@@ -71,5 +71,12 @@ describe('tokens', () => {
 
   it('exposes the border color', () => {
     expect(BORDER).toBe('#2a2a2a')
+  })
+
+  it('exposes the elevation cues', () => {
+    expect(ELEVATION).toEqual({
+      shadow: '#000000',
+      overlay: 'rgba(255,255,255,0.06)',
+    })
   })
 })
