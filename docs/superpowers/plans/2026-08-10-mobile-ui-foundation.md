@@ -22,6 +22,7 @@
 - TypeScript runs in `strict` mode; no `any` in new files.
 - Every primitive accepts an optional `testID` and forwards it to its root element.
 - Tests assert structure, props, and accessibility — never resolved `className` output, because NativeWind class resolution is not reliable under jest-expo.
+- **Every prop in a component's interface gets at least one test** (ruling, 2026-08-10). The test code written into each task below is a floor, not a ceiling: where it leaves an interface prop unexercised, extend it. These primitives are imported by every screen in Phase 4, so an untested prop becomes a regression discovered late. Optional props need both the supplied and omitted case where the behavior differs.
 - **RNTL 14 is async** (verified against the installed package, 2026-08-10). Both `render()` and `fireEvent` return Promises:
   ```
   export declare function render<T>(element, options?): Promise<{...}>
