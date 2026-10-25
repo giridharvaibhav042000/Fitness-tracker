@@ -35,8 +35,15 @@ export default function TabsLayout() {
           options={{
             title: tab.title,
             tabBarLabel: tab.title,
+            // RN 0.88 widened this to `string | number | NativeColorValue | null`,
+            // while the icon font takes only a string. Every colour reaching here
+            // comes from the hex tokens above, so anything else is dropped.
             tabBarIcon: ({ color, size, focused }) => (
-              <Ionicons name={focused ? tab.icon : `${tab.icon}-outline`} size={size} color={color} />
+              <Ionicons
+                name={focused ? tab.icon : `${tab.icon}-outline`}
+                size={size}
+                color={typeof color === 'string' ? color : undefined}
+              />
             ),
           }}
         />
