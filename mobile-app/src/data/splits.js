@@ -44,6 +44,7 @@ export const SPLITS = {
   CARDIO:      'cardio_only',
   YOGA:        'yoga',
   MUSCLEWIKI:  'musclewiki_5day',
+  AESTHETIC:   'aesthetic_5day',
 }
 
 export const SPLIT_META = {
@@ -224,6 +225,24 @@ export const SPLIT_META = {
       thursday:  'Curls, Chest & Shoulders',
       friday:    'Squat, Row & Pulldown',
       saturday:  'Squat, Chin Up & Press',
+      sunday:    'Rest Day',
+    },
+  },
+  aesthetic_5day: {
+    label: 'Lean Aesthetic',
+    icon: '🔱',
+    color: 'text-gold',
+    activeBg: 'bg-gold text-black border-gold',
+    cardBg: 'bg-gold/10 border-gold/30',
+    description: 'Five full-body days built for a lean, wide-shouldered look rather than raw strength. Side delts are trained every session and rear delts four times a week, because shoulder width is the one proportion that reads as "built" at low body weight. Back work favours width (wide-grip pulldowns, straight-arm pulldowns) over thickness, and the waist is trained with bracing and anti-rotation only — no loaded side bends, which thicken the obliques and flatten the V-taper. Monday and Sunday are rest days. All 18 muscle groups are covered across the week.',
+    frequency: '5 days/week',
+    dayLabels: {
+      monday:    'Rest Day',
+      tuesday:   'Horizontal Push + Lat Width',
+      wednesday: 'Hinge + Vertical Pull',
+      thursday:  'Vertical Push + Shoulder Focus',
+      friday:    'Squat + Horizontal Row',
+      saturday:  'Delt & Arm Volume',
       sunday:    'Rest Day',
     },
   },
@@ -942,6 +961,96 @@ export const SPLIT_DATA = {
       cali: [],
       cardio: { type: 'MuscleWiki Routine', duration: '', details: '', youtube: '' },
     },
+    sunday: { gym: [], cali: [], cardio: { type: 'Rest Day', duration: '20-30 min', details: 'Light walk only', youtube: '' } },
+  },
+
+  // -- Lean Aesthetic 5-Day ----------------------------------------------------
+  // Full body every training day. Side delts appear in all five sessions; rear
+  // delts in four. Back work is width-biased. Waist work is bracing/anti-rotation
+  // only, so the obliques stay strong without thickening.
+  aesthetic_5day: {
+    monday: { gym: [], cali: [], cardio: { type: 'Rest Day', duration: '20-30 min', details: 'Light walk only', youtube: '' } },
+
+    tuesday: {
+      gym: [
+        { name: 'Incline Dumbbell Press',         compulsory: true,  sets: 4, reps: '8-10',    rest: 90,  muscle: 'Upper Chest, Front Delts, Triceps',   youtube: 'https://youtu.be/DbFgADa2PL8' },
+        { name: 'Wide-Grip Lat Pulldown',         compulsory: true,  sets: 4, reps: '10-12',   rest: 75,  muscle: 'Lats, Upper Back, Biceps',            youtube: 'https://youtu.be/CAwf7n6Luuc' },
+        { name: 'Flat Dumbbell Press',            compulsory: true,  sets: 3, reps: '10-12',   rest: 75,  muscle: 'Chest, Triceps',                      youtube: '' },
+        { name: 'Cable Lateral Raise',            compulsory: true,  sets: 4, reps: '12-15',   rest: 45,  muscle: 'Side Delts',                          youtube: 'https://youtu.be/3VcKaXpzqRo' },
+        { name: 'Romanian Deadlift',              compulsory: true,  sets: 3, reps: '8-10',    rest: 90,  muscle: 'Hamstrings, Glutes, Erectors',        youtube: 'https://youtu.be/jEy_czb3RKA' },
+        { name: 'Face Pull',                      compulsory: false, sets: 3, reps: '15-20',   rest: 45,  muscle: 'Rear Delts, Traps, Rotator Cuff',     youtube: 'https://youtu.be/rep-qVOkqgk' },
+        { name: 'Standing Calf Raise',            compulsory: false, sets: 4, reps: '12-15',   rest: 45,  muscle: 'Calves',                              youtube: '' },
+        { name: 'Cable Pallof Press',             compulsory: false, sets: 3, reps: '12/side', rest: 30,  muscle: 'Obliques, Core, Abs',                 youtube: '' },
+      ],
+      cali: PUSH_CALI,
+      cardio: { type: 'Incline Walk', duration: '12 min', details: 'Finisher, 12% incline', youtube: '' },
+    },
+
+    wednesday: {
+      gym: [
+        { name: 'Conventional Deadlift',          compulsory: true,  sets: 4, reps: '5-6',     rest: 120, muscle: 'Hamstrings, Glutes, Erectors, Traps', youtube: 'https://youtu.be/op9kVnSso6Q' },
+        { name: 'Pull-Up (Wide Grip)',            compulsory: true,  sets: 4, reps: '6-10',    rest: 90,  muscle: 'Lats, Upper Back, Biceps',            youtube: 'https://youtu.be/eGo4IYlbE5g' },
+        { name: 'Seated Dumbbell Shoulder Press', compulsory: true,  sets: 3, reps: '8-10',    rest: 75,  muscle: 'Front Delts, Side Delts, Triceps',    youtube: '' },
+        { name: 'Dumbbell Lateral Raise',         compulsory: true,  sets: 4, reps: '12-15',   rest: 45,  muscle: 'Side Delts',                          youtube: 'https://youtu.be/3VcKaXpzqRo' },
+        { name: 'Straight-Arm Pulldown',          compulsory: false, sets: 3, reps: '12-15',   rest: 45,  muscle: 'Lats',                                youtube: '' },
+        { name: 'Walking Lunge',                  compulsory: false, sets: 3, reps: '10/side', rest: 60,  muscle: 'Quads, Glutes, Adductors',            youtube: '' },
+        { name: 'Reverse Pec Deck',               compulsory: false, sets: 3, reps: '15-20',   rest: 45,  muscle: 'Rear Delts, Mid Back',                youtube: '' },
+        { name: 'Hanging Leg Raise',              compulsory: false, sets: 3, reps: '10-15',   rest: 45,  muscle: 'Lower Abs, Core',                     youtube: 'https://youtu.be/aMkBGpWLi98' },
+        { name: 'Barbell Wrist Curl',             compulsory: false, sets: 3, reps: '15-20',   rest: 30,  muscle: 'Forearms, Wrist Flexors',             youtube: '' },
+      ],
+      cali: PULL_CALI,
+      cardio: { type: 'Zone 2 Cycle', duration: '15 min', details: 'Easy spin, nasal breathing', youtube: '' },
+    },
+
+    thursday: {
+      gym: [
+        { name: 'Overhead Barbell Press',         compulsory: true,  sets: 4, reps: '6-8',     rest: 90,  muscle: 'Front Delts, Side Delts, Triceps, Upper Chest', youtube: 'https://youtu.be/2yjwXTZQDDI' },
+        { name: 'Leaning Cable Lateral Raise',    compulsory: true,  sets: 4, reps: '12-15',   rest: 45,  muscle: 'Side Delts',                          youtube: '' },
+        { name: 'Chest-Supported Row',            compulsory: true,  sets: 4, reps: '10-12',   rest: 75,  muscle: 'Mid Back, Lats, Rear Delts, Biceps',  youtube: '' },
+        { name: 'Bulgarian Split Squat',          compulsory: true,  sets: 3, reps: '10/side', rest: 75,  muscle: 'Quads, Glutes, Adductors',            youtube: '' },
+        { name: 'Incline Cable Fly',              compulsory: false, sets: 3, reps: '12-15',   rest: 45,  muscle: 'Upper Chest',                         youtube: '' },
+        { name: 'Lying Leg Curl',                 compulsory: false, sets: 3, reps: '12-15',   rest: 45,  muscle: 'Hamstrings',                          youtube: '' },
+        { name: 'Seated Calf Raise',              compulsory: false, sets: 4, reps: '15-20',   rest: 40,  muscle: 'Calves, Soleus',                      youtube: '' },
+        { name: 'Ab Wheel Rollout',               compulsory: false, sets: 3, reps: '8-12',    rest: 45,  muscle: 'Abs, Core, Erectors',                 youtube: '' },
+      ],
+      cali: SHOULDER_CALI,
+      cardio: { type: 'Rower Intervals', duration: '10 min', details: '30s hard / 60s easy', youtube: '' },
+    },
+
+    friday: {
+      gym: [
+        { name: 'Back Squat',                     compulsory: true,  sets: 4, reps: '6-8',     rest: 120, muscle: 'Quads, Glutes, Adductors, Erectors',  youtube: 'https://youtu.be/ultWZbUMPL8' },
+        { name: 'Barbell Row',                    compulsory: true,  sets: 4, reps: '8-10',    rest: 90,  muscle: 'Mid Back, Lats, Rear Delts, Biceps',  youtube: 'https://youtu.be/vT2GjY_Umpw' },
+        { name: 'Seated Dumbbell Lateral Raise',  compulsory: true,  sets: 4, reps: '12-15',   rest: 45,  muscle: 'Side Delts',                          youtube: 'https://youtu.be/3VcKaXpzqRo' },
+        { name: 'Dips (Chest Lean)',              compulsory: true,  sets: 3, reps: '8-12',    rest: 75,  muscle: 'Chest, Triceps, Front Delts',         youtube: 'https://youtu.be/2z8JmcrW-As' },
+        { name: 'Hip Thrust',                     compulsory: false, sets: 3, reps: '10-12',   rest: 75,  muscle: 'Glutes, Hamstrings',                  youtube: '' },
+        { name: 'Cable Rear Delt Fly',            compulsory: false, sets: 3, reps: '15-20',   rest: 45,  muscle: 'Rear Delts, Upper Back',              youtube: '' },
+        { name: 'Hammer Curl',                    compulsory: false, sets: 3, reps: '10-12',   rest: 45,  muscle: 'Biceps, Forearms, Brachialis',        youtube: '' },
+        { name: 'Cable Pallof Press',             compulsory: false, sets: 3, reps: '12/side', rest: 30,  muscle: 'Obliques, Core, Abs',                 youtube: '' },
+      ],
+      cali: LEGS_CALI,
+      cardio: { type: 'Incline Walk', duration: '15 min', details: 'Steady, conversational pace', youtube: '' },
+    },
+
+    saturday: {
+      gym: [
+        { name: 'Arnold Press',                   compulsory: true,  sets: 4, reps: '10-12',   rest: 75,  muscle: 'Front Delts, Side Delts, Triceps',    youtube: '' },
+        { name: 'Cable Lateral Raise (Drop Set)', compulsory: true,  sets: 4, reps: '15-20',   rest: 45,  muscle: 'Side Delts',                          youtube: 'https://youtu.be/3VcKaXpzqRo' },
+        { name: 'Neutral-Grip Pulldown',          compulsory: true,  sets: 4, reps: '10-12',   rest: 60,  muscle: 'Lats, Upper Back, Biceps',            youtube: '' },
+        { name: 'Shrug',                          compulsory: false, sets: 3, reps: '12-15',   rest: 45,  muscle: 'Traps',                               youtube: '' },
+        { name: 'Incline Dumbbell Curl',          compulsory: false, sets: 3, reps: '10-12',   rest: 45,  muscle: 'Biceps',                              youtube: '' },
+        { name: 'Overhead Cable Extension',       compulsory: false, sets: 3, reps: '12-15',   rest: 45,  muscle: 'Triceps Long Head',                   youtube: '' },
+        { name: 'Goblet Squat',                   compulsory: false, sets: 3, reps: '12-15',   rest: 60,  muscle: 'Quads, Glutes, Adductors',            youtube: '' },
+        { name: 'Seated Leg Curl',                compulsory: false, sets: 3, reps: '12-15',   rest: 45,  muscle: 'Hamstrings',                          youtube: '' },
+        { name: 'Calf Raise (Single Leg)',        compulsory: false, sets: 3, reps: '15/side', rest: 40,  muscle: 'Calves',                              youtube: '' },
+        { name: 'Reverse Wrist Curl',             compulsory: false, sets: 3, reps: '15-20',   rest: 30,  muscle: 'Forearms, Wrist Extensors',           youtube: '' },
+        { name: 'Cable Crunch',                   compulsory: false, sets: 3, reps: '12-15',   rest: 40,  muscle: 'Abs, Core',                           youtube: '' },
+        { name: 'Back Extension',                 compulsory: false, sets: 3, reps: '12-15',   rest: 45,  muscle: 'Erectors, Lower Back, Glutes',        youtube: '' },
+      ],
+      cali: ARMS_CALI,
+      cardio: { type: 'Zone 2 Walk', duration: '20 min', details: 'Optional, aids recovery', youtube: '' },
+    },
+
     sunday: { gym: [], cali: [], cardio: { type: 'Rest Day', duration: '20-30 min', details: 'Light walk only', youtube: '' } },
   },
 }
