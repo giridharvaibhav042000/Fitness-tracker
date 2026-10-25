@@ -1,6 +1,15 @@
 import { Tabs } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Ionicons from '@expo/vector-icons/Ionicons'
+import { SURFACES, BORDER, BRAND, TEXT, SPACING, TYPE } from '../../src/theme/tokens'
+
+const TABS = [
+  { name: 'index',     title: 'Home',      icon: 'home' },
+  { name: 'workout',   title: 'Workout',   icon: 'barbell' },
+  { name: 'nutrition', title: 'Nutrition', icon: 'restaurant' },
+  { name: 'progress',  title: 'Progress',  icon: 'stats-chart' },
+  { name: 'more',      title: 'More',      icon: 'menu' },
+] as const
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets()
@@ -9,24 +18,29 @@ export default function TabsLayout() {
     <Tabs screenOptions={{
       headerShown: false,
       tabBarStyle: {
-        backgroundColor: '#1a1a1a',
-        borderTopColor: '#2a2a2a',
+        backgroundColor: SURFACES.surface,
+        borderTopColor: BORDER,
         height: 60 + insets.bottom,
-        paddingBottom: 8 + insets.bottom,
+        paddingTop: SPACING.sm,
+        paddingBottom: SPACING.sm + insets.bottom,
       },
-      tabBarActiveTintColor: '#f97316',
-      tabBarInactiveTintColor: '#52525b',
+      tabBarLabelStyle: { fontSize: TYPE.label, marginTop: 2 },
+      tabBarActiveTintColor: BRAND.primary,
+      tabBarInactiveTintColor: TEXT.muted,
     }}>
-      <Tabs.Screen name="index"     options={{ title: 'Home',      tabBarLabel: 'Home',
-        tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'home' : 'home-outline'} size={size} color={color} /> }} />
-      <Tabs.Screen name="workout"   options={{ title: 'Workout',   tabBarLabel: 'Workout',
-        tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'barbell' : 'barbell-outline'} size={size} color={color} /> }} />
-      <Tabs.Screen name="nutrition" options={{ title: 'Nutrition', tabBarLabel: 'Nutrition',
-        tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'restaurant' : 'restaurant-outline'} size={size} color={color} /> }} />
-      <Tabs.Screen name="progress"  options={{ title: 'Progress',  tabBarLabel: 'Progress',
-        tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'stats-chart' : 'stats-chart-outline'} size={size} color={color} /> }} />
-      <Tabs.Screen name="more"      options={{ title: 'More',      tabBarLabel: 'More',
-        tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'menu' : 'menu-outline'} size={size} color={color} /> }} />
+      {TABS.map(tab => (
+        <Tabs.Screen
+          key={tab.name}
+          name={tab.name}
+          options={{
+            title: tab.title,
+            tabBarLabel: tab.title,
+            tabBarIcon: ({ color, size, focused }) => (
+              <Ionicons name={focused ? tab.icon : `${tab.icon}-outline`} size={size} color={color} />
+            ),
+          }}
+        />
+      ))}
     </Tabs>
   )
 }

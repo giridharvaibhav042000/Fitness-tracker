@@ -1,37 +1,57 @@
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { Text } from 'react-native'
 import { router } from 'expo-router'
 import { useProgress } from '../../../src/hooks/useProgress'
+import Screen from '../../../src/components/ui/Screen'
+import Card from '../../../src/components/ui/Card'
+import SectionHeader from '../../../src/components/ui/SectionHeader'
+import EmptyState from '../../../src/components/ui/EmptyState'
+import Reveal from '../../../src/components/ui/Reveal'
+import { SPACING, TYPE, BRAND } from '../../../src/theme/tokens'
 
 export default function ProgressScreen() {
   const { prs } = useProgress()
   const prList  = Object.entries(prs).sort(([a], [b]) => a.localeCompare(b))
 
   return (
-    <SafeAreaView className="flex-1 bg-bg">
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
-        <Text className="text-text font-display text-2xl mb-4">Progress</Text>
+    <Screen testID="progress">
+      <Reveal>
+        <Text className="text-text font-display" style={{ fontSize: TYPE.displayMd, marginBottom: SPACING.lg }}>
+          Progress
+        </Text>
+      </Reveal>
 
-        <View className="flex-row justify-between items-center mb-2">
-          <Text className="text-soft font-body text-xs uppercase">Personal Records</Text>
-          <TouchableOpacity onPress={() => router.push('/(tabs)/progress/calculators' as any)}
-            className="border border-accent/30 bg-accent/10 px-3 py-1 rounded-full">
-            <Text className="text-accent font-body text-xs">Calculators</Text>
-          </TouchableOpacity>
-        </View>
+      <SectionHeader
+        testID="pr-header"
+        title={`Personal Records${prList.length ? ` · ${prList.length}` : ''}`}
+        actionLabel="Calculators"
+        onAction={() => router.push('/(tabs)/progress/calculators' as any)}
+      />
 
-        {prList.length === 0 && (
-          <Text className="text-muted font-body text-sm text-center py-8">No PRs yet. Log your first workout!</Text>
-        )}
+      {prList.length === 0 ? (
+        <EmptyState
+          testID="pr-empty"
+          icon="🏅"
+          message="No personal records yet. Log a workout and your first PR lands here."
+          actionLabel="Start a workout"
+          onAction={() => router.push('/(tabs)/workout' as any)}
+        />
+      ) : null}
 
-        {prList.map(([exerciseName, pr]: any) => (
-          <View key={exerciseName} className="bg-card border border-border rounded-xl px-4 py-3 mb-2">
+      {prList.map(([exerciseName, pr]: any, i) => (
+        <Reveal key={exerciseName} index={i} style={{ marginBottom: SPACING.sm }}>
+          <Card
+            testID={`pr-${exerciseName}`}
+            accessible
+            accessibilityLabel={`${exerciseName}: ${pr.weight} kilograms for ${pr.reps} reps`}
+          >
             <Text className="text-text font-body">{exerciseName}</Text>
-            <Text className="text-primary font-mono text-sm">{pr.weight}kg × {pr.reps} reps</Text>
+            <Text className="font-mono text-sm" style={{ color: BRAND.primary }}>
+              {pr.weight}kg × {pr.reps} reps
+            </Text>
             <Text className="text-muted font-body text-xs">{pr.achieved_at?.split('T')[0]}</Text>
-          </View>
-        ))}
-      </ScrollView>
-    </SafeAreaView>
+          </Card>
+        </Reveal>
+      ))}
+    </Screen>
   )
 }

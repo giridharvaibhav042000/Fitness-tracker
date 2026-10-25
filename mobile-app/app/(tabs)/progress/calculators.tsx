@@ -1,7 +1,13 @@
 import { useState } from 'react'
-import { View, Text, TextInput, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { router } from 'expo-router'
+import { View, Text } from 'react-native'
+import Screen from '../../../src/components/ui/Screen'
+import Card from '../../../src/components/ui/Card'
+import Chip from '../../../src/components/ui/Chip'
+import TextField from '../../../src/components/ui/TextField'
+import SectionHeader from '../../../src/components/ui/SectionHeader'
+import BackLink from '../../../src/components/ui/BackLink'
+import Reveal from '../../../src/components/ui/Reveal'
+import { SPACING, TYPE, BRAND, TEXT } from '../../../src/theme/tokens'
 
 function calcBMI(weight: number, heightCm: number) {
   return weight / Math.pow(heightCm / 100, 2)
@@ -15,6 +21,23 @@ function calcBMR(weight: number, heightCm: number, age: number, male: boolean) {
 
 function calcOneRM(weight: number, reps: number) {
   return weight * (1 + reps / 30)
+}
+
+/** Moderate activity multiplier, the middle of the standard Harris-Benedict band. */
+const TDEE_MODERATE = 1.55
+
+function Result({ label, value, testID }: { label: string; value: string; testID?: string }) {
+  return (
+    <View
+      testID={testID}
+      accessible
+      accessibilityLabel={`${label}: ${value}`}
+      style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: SPACING.sm }}
+    >
+      <Text className="text-soft font-body text-sm">{label}</Text>
+      <Text className="font-mono text-sm" style={{ color: BRAND.primary }}>{value}</Text>
+    </View>
+  )
 }
 
 export default function CalculatorsScreen() {
@@ -32,56 +55,70 @@ export default function CalculatorsScreen() {
   const bmiCat = !bmiVal ? null : bmiVal < 18.5 ? 'Underweight' : bmiVal < 25 ? 'Normal' : bmiVal < 30 ? 'Overweight' : 'Obese'
 
   return (
-    <SafeAreaView className="flex-1 bg-bg">
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
-        <ScrollView contentContainerStyle={{ padding: 16 }}>
-          <TouchableOpacity onPress={() => router.back()} className="mb-4">
-            <Text className="text-soft font-body">← Back</Text>
-          </TouchableOpacity>
-          <Text className="text-text font-display text-2xl mb-4">Calculators</Text>
+    <Screen testID="calculators" keyboardAvoiding>
+      <BackLink />
+      <Reveal>
+        <Text className="text-text font-display" style={{ fontSize: TYPE.displayMd, marginBottom: SPACING.lg }}>
+          Calculators
+        </Text>
+      </Reveal>
 
-          <View className="bg-card border border-border rounded-xl p-4 mb-4">
-            <Text className="text-soft font-body text-xs uppercase mb-3">BMI / BMR</Text>
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
-              {[['Weight (kg)', weight, setWeight], ['Height (cm)', height, setHeight], ['Age', age, setAge]].map(([label, val, set]: any) => (
-                <View key={label} style={{ flex: 1 }}>
-                  <Text className="text-muted font-body text-xs mb-1">{label}</Text>
-                  <TextInput className="bg-surface border border-border text-text font-mono px-2 py-2 rounded-lg text-center"
-                    value={val} onChangeText={set} keyboardType="decimal-pad" placeholder="0" placeholderTextColor="#52525b" />
-                </View>
-              ))}
-            </View>
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 16 }}>
-              {['Male', 'Female'].map((s, i) => (
-                <TouchableOpacity key={s} onPress={() => setMale(i === 0)} style={{ flex: 1 }}
-                  className={`py-2 rounded-lg border items-center ${male === (i === 0) ? 'border-primary bg-primary/10' : 'border-border'}`}>
-                  <Text className={male === (i === 0) ? 'text-primary font-body' : 'text-muted font-body'}>{s}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            {bmiVal != null && <Text className="text-text font-body mb-1">BMI: <Text className="text-primary font-mono">{bmiVal.toFixed(1)}</Text> ({bmiCat})</Text>}
-            {bmrVal != null && <Text className="text-text font-body">BMR: <Text className="text-primary font-mono">{Math.round(bmrVal)}</Text> kcal/day</Text>}
-            {bmrVal != null && <Text className="text-soft font-body text-xs mt-1">TDEE (moderate): {Math.round(bmrVal * 1.55)} kcal</Text>}
+      <SectionHeader title="BMI / BMR" />
+      <Reveal index={1}>
+        <Card testID="bmi-card" style={{ marginBottom: SPACING.xl }}>
+          <View style={{ flexDirection: 'row', gap: SPACING.sm, marginBottom: SPACING.md }}>
+            <TextField
+              testID="input-weight" style={{ flex: 1 }} label="Weight (kg)" placeholder="0"
+              value={weight} onChangeText={setWeight} keyboardType="decimal-pad" align="center" mono surface="surface"
+            />
+            <TextField
+              testID="input-height" style={{ flex: 1 }} label="Height (cm)" placeholder="0"
+              value={height} onChangeText={setHeight} keyboardType="decimal-pad" align="center" mono surface="surface"
+            />
+            <TextField
+              testID="input-age" style={{ flex: 1 }} label="Age" placeholder="0"
+              value={age} onChangeText={setAge} keyboardType="number-pad" align="center" mono surface="surface"
+            />
           </View>
 
-          <View className="bg-card border border-border rounded-xl p-4">
-            <Text className="text-soft font-body text-xs uppercase mb-3">1RM Calculator (Epley)</Text>
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
-              <View style={{ flex: 1 }}>
-                <Text className="text-muted font-body text-xs mb-1">Weight (kg)</Text>
-                <TextInput className="bg-surface border border-border text-text font-mono px-2 py-2 rounded-lg text-center"
-                  value={liftW} onChangeText={setLiftW} keyboardType="decimal-pad" placeholder="0" placeholderTextColor="#52525b" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text className="text-muted font-body text-xs mb-1">Reps</Text>
-                <TextInput className="bg-surface border border-border text-text font-mono px-2 py-2 rounded-lg text-center"
-                  value={liftR} onChangeText={setLiftR} keyboardType="number-pad" placeholder="0" placeholderTextColor="#52525b" />
-              </View>
-            </View>
-            {rmVal != null && <Text className="text-text font-body mt-2">Estimated 1RM: <Text className="text-primary font-display text-lg">{Math.round(rmVal)}kg</Text></Text>}
+          <View style={{ flexDirection: 'row', gap: SPACING.sm }}>
+            <Chip testID="sex-male"   label="Male"   selected={male}  onPress={() => setMale(true)} />
+            <Chip testID="sex-female" label="Female" selected={!male} onPress={() => setMale(false)} />
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+
+          {bmiVal != null ? <Result testID="result-bmi" label={`BMI (${bmiCat})`} value={bmiVal.toFixed(1)} /> : null}
+          {bmrVal != null ? <Result testID="result-bmr" label="BMR" value={`${Math.round(bmrVal)} kcal/day`} /> : null}
+          {bmrVal != null ? <Result testID="result-tdee" label="TDEE (moderate)" value={`${Math.round(bmrVal * TDEE_MODERATE)} kcal`} /> : null}
+          {bmiVal == null && bmrVal == null ? (
+            <Text className="font-body text-xs" style={{ color: TEXT.muted, marginTop: SPACING.md }}>
+              Fill in weight and height to see results.
+            </Text>
+          ) : null}
+        </Card>
+      </Reveal>
+
+      <SectionHeader title="1RM Calculator (Epley)" />
+      <Reveal index={2}>
+        <Card testID="rm-card">
+          <View style={{ flexDirection: 'row', gap: SPACING.sm }}>
+            <TextField
+              testID="input-lift-weight" style={{ flex: 1 }} label="Weight (kg)" placeholder="0"
+              value={liftW} onChangeText={setLiftW} keyboardType="decimal-pad" align="center" mono surface="surface"
+            />
+            <TextField
+              testID="input-lift-reps" style={{ flex: 1 }} label="Reps" placeholder="0"
+              value={liftR} onChangeText={setLiftR} keyboardType="number-pad" align="center" mono surface="surface"
+            />
+          </View>
+          {rmVal != null ? (
+            <Result testID="result-1rm" label="Estimated 1RM" value={`${Math.round(rmVal)} kg`} />
+          ) : (
+            <Text className="font-body text-xs" style={{ color: TEXT.muted, marginTop: SPACING.md }}>
+              Enter a lift to estimate your one-rep max.
+            </Text>
+          )}
+        </Card>
+      </Reveal>
+    </Screen>
   )
 }

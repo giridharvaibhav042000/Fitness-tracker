@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { View, Text, ScrollView, Modal, TouchableOpacity, ActivityIndicator } from 'react-native'
+import { View, Text, Modal, ActivityIndicator } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, router } from 'expo-router'
 import * as Haptics from 'expo-haptics'
@@ -10,8 +10,15 @@ import { useWorkoutSplit } from '../../../src/hooks/useWorkoutSplit'
 import ExerciseCard from '../../../src/components/ExerciseCard'
 import SetLogger from '../../../src/components/SetLogger'
 import RestTimer from '../../../src/components/RestTimer'
+import Screen from '../../../src/components/ui/Screen'
+import Sheet from '../../../src/components/ui/Sheet'
+import EmptyState from '../../../src/components/ui/EmptyState'
+import BackLink from '../../../src/components/ui/BackLink'
+import Button from '../../../src/components/ui/Button'
+import Reveal from '../../../src/components/ui/Reveal'
 import { WORKOUT_DATA, DAY_LABELS } from '../../../src/data/workouts'
 import { SPLITS, SPLIT_DATA, isSplitRestDay } from '../../../src/data/splits'
+import { SPACING, TYPE, BRAND, SURFACES, BORDER, ELEVATION } from '../../../src/theme/tokens'
 
 const SPLIT_DATA_ANY = SPLIT_DATA as Record<string, any>
 
@@ -29,10 +36,10 @@ export default function DayScreen() {
   const { session, logs, recordSet, editSet, getLastSet } = useWorkout(day, 'gym')
   const { newPR, checkAndSavePR } = useProgress()
 
-  const [lastSets, setLastSets]         = useState<Record<string, any>>({})
+  const [lastSets, setLastSets]             = useState<Record<string, any>>({})
   const [setLoggerState, setSetLoggerState] = useState<SetLoggerState>(null)
-  const [restSeconds, setRestSeconds]   = useState<number | null>(null)
-  const [showRest, setShowRest]         = useState(false)
+  const [restSeconds, setRestSeconds]       = useState<number | null>(null)
+  const [showRest, setShowRest]             = useState(false)
 
   // Determine which exercises to show based on mode + active split
   const dayData = split === SPLITS.FULL_BODY
@@ -84,85 +91,111 @@ export default function DayScreen() {
 
   if (isRest) {
     return (
-      <SafeAreaView className="flex-1 bg-bg items-center justify-center">
-        <Text className="text-text font-display text-2xl mb-2">Rest Day</Text>
-        <Text className="text-soft font-body text-sm">Recovery & light activity</Text>
-        <TouchableOpacity onPress={() => router.back()} className="mt-8 px-6 py-3 border border-border rounded-full">
-          <Text className="text-soft font-body">← Back</Text>
-        </TouchableOpacity>
-      </SafeAreaView>
+      <Screen testID="rest-day" scroll={false}>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <EmptyState icon="🌙" message="Rest day — recovery & light activity" />
+          <Button label="Back" variant="secondary" onPress={() => router.back()} />
+        </View>
+      </Screen>
     )
   }
 
+  const started = new Set(logs.map(l => l.exercise_name)).size
+
   return (
-    <SafeAreaView className="flex-1 bg-bg">
-      {/* PR Toast */}
-      {newPR && (
-        <View className="absolute top-16 left-4 right-4 z-50 bg-accent rounded-xl p-3 items-center">
-          <Text className="text-bg font-display text-base">🏆 New PR: {newPR}!</Text>
+    <SafeAreaView className="flex-1 bg-bg" testID="workout-day">
+      {newPR ? (
+        <View
+          accessibilityRole="alert"
+          style={{
+            position: 'absolute',
+            top: SPACING.xl * 2,
+            left: SPACING.lg,
+            right: SPACING.lg,
+            zIndex: 50,
+            backgroundColor: BRAND.accent,
+            borderRadius: 12,
+            padding: SPACING.md,
+            alignItems: 'center',
+          }}
+        >
+          <Text className="font-display text-base" style={{ color: SURFACES.bg }}>🏆 New PR: {newPR}!</Text>
         </View>
-      )}
+      ) : null}
 
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
-        <TouchableOpacity onPress={() => router.back()} className="mb-2">
-          <Text className="text-soft font-body">← Back</Text>
-        </TouchableOpacity>
-        <Text className="text-text font-display text-xl mb-1 capitalize">{day}</Text>
-        <Text className="text-soft font-body text-xs mb-4">{dayLabel}</Text>
+      <Screen testID="workout-day-body">
+        <BackLink />
+        <Reveal>
+          <Text className="text-text font-display capitalize" style={{ fontSize: TYPE.displayMd }}>{day}</Text>
+          <Text className="text-soft font-body text-xs">{dayLabel}</Text>
+          <Text className="text-muted font-body text-xs" style={{ marginBottom: SPACING.lg }}>
+            {started} of {exercises.length} exercises started
+          </Text>
+        </Reveal>
 
-        {!session && (
-          <ActivityIndicator color="#f97316" style={{ marginVertical: 32 }} />
-        )}
+        {!session ? (
+          <ActivityIndicator color={BRAND.primary} style={{ marginVertical: SPACING.xl * 1.5 }} />
+        ) : null}
 
-        {exercises.map(exercise => (
-          <ExerciseCard
-            key={exercise.name}
-            exercise={exercise}
-            logs={logs}
-            lastSet={lastSets[exercise.name] ?? null}
-            onLogSet={(setNumber, weight, reps) => handleLogSet(exercise, setNumber, weight, reps)}
-            onEditSet={editSet}
-          />
+        {exercises.map((exercise, i) => (
+          <Reveal key={exercise.name} index={i} style={{ marginBottom: SPACING.md }}>
+            <ExerciseCard
+              exercise={exercise}
+              logs={logs}
+              lastSet={lastSets[exercise.name] ?? null}
+              onLogSet={(setNumber, weight, reps) => handleLogSet(exercise, setNumber, weight, reps)}
+              onEditSet={editSet}
+            />
+          </Reveal>
         ))}
 
-        {exercises.length === 0 && session && (
-          <Text className="text-muted font-body text-center py-8">No exercises for this mode today</Text>
-        )}
-      </ScrollView>
+        {exercises.length === 0 && session ? (
+          <EmptyState
+            testID="no-exercises"
+            icon="🤷"
+            message="No exercises for this mode today"
+            actionLabel="Change mode"
+            onAction={() => router.back()}
+          />
+        ) : null}
+      </Screen>
 
-      {/* SetLogger Modal */}
-      <Modal
+      <Sheet
+        testID="set-logger-sheet"
         visible={!!setLoggerState}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setSetLoggerState(null)}
+        onClose={() => setSetLoggerState(null)}
+        title={setLoggerState?.exercise.name ?? ''}
       >
-        <View className="flex-1 justify-end bg-black/50">
-          {setLoggerState && (
-            <SetLogger
-              exerciseName={setLoggerState.exercise.name}
-              setNumber={setLoggerState.setNumber}
-              defaultWeight={setLoggerState.defaultWeight}
-              defaultReps={setLoggerState.defaultReps}
-              onSave={handleSaveSet}
-              onCancel={() => setSetLoggerState(null)}
-            />
-          )}
-        </View>
-      </Modal>
+        {setLoggerState ? (
+          <SetLogger
+            setNumber={setLoggerState.setNumber}
+            defaultWeight={setLoggerState.defaultWeight}
+            defaultReps={setLoggerState.defaultReps}
+            onSave={handleSaveSet}
+            onCancel={() => setSetLoggerState(null)}
+          />
+        ) : null}
+      </Sheet>
 
-      {/* Rest Timer Modal */}
-      <Modal
-        visible={showRest}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowRest(false)}
-      >
-        <View className="flex-1 justify-center items-center bg-black/60">
-          <View className="bg-surface border border-border rounded-2xl p-6 mx-4 w-72">
-            {restSeconds !== null && (
+      <Modal visible={showRest} transparent animationType="fade" onRequestClose={() => setShowRest(false)}>
+        <View style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: ELEVATION.scrim,
+        }}>
+          <View style={{
+            backgroundColor: SURFACES.surface,
+            borderWidth: 1,
+            borderColor: BORDER,
+            borderRadius: 20,
+            padding: SPACING.xl,
+            marginHorizontal: SPACING.lg,
+            width: 288,
+          }}>
+            {restSeconds !== null ? (
               <RestTimer seconds={restSeconds} onDone={() => setShowRest(false)} />
-            )}
+            ) : null}
           </View>
         </View>
       </Modal>

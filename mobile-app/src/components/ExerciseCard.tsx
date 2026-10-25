@@ -1,4 +1,6 @@
-import { View, Text, TouchableOpacity } from 'react-native'
+import { View, Text, Pressable } from 'react-native'
+import Card from './ui/Card'
+import { SPACING, BRAND, SURFACES, BORDER, TEXT, INTERACTION } from '../theme/tokens'
 
 type Props = {
   exercise: { name: string; sets: number; reps: string; compulsory?: boolean }
@@ -8,39 +10,92 @@ type Props = {
   onEditSet: (logId: string, weight: number, reps: number) => void
 }
 
-export default function ExerciseCard({ exercise, logs, lastSet, onLogSet, onEditSet }: Props) {
+const PROGRESSION_STEP_KG = 2.5
+
+export default function ExerciseCard({ exercise, logs, lastSet, onLogSet }: Props) {
   const logged = logs.filter(l => l.exercise_name === exercise.name)
   const done   = logged.length >= exercise.sets
-  const suggestWeight = lastSet ? lastSet.weight + 2.5 : null
+  const suggestWeight = lastSet ? lastSet.weight + PROGRESSION_STEP_KG : null
 
   return (
-    <View className="bg-card border border-border rounded-xl p-4 mb-3">
-      <View className="flex-row justify-between items-start mb-2">
-        <View className="flex-1">
+    <Card testID={`exercise-card-${exercise.name}`} elevation={done ? 'flat' : 'default'}>
+      <View style={{
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'flex-start',
+        marginBottom: SPACING.sm,
+      }}>
+        <View style={{ flex: 1 }}>
           <Text className="text-text font-display text-base">{exercise.name}</Text>
           <Text className="text-soft font-body text-xs">{exercise.sets} sets × {exercise.reps} reps</Text>
         </View>
-        {done && <View className="bg-primary/20 px-2 py-1 rounded"><Text className="text-primary font-body text-xs">Done</Text></View>}
+        {done ? (
+          <View style={{
+            paddingHorizontal: SPACING.sm,
+            paddingVertical: 2,
+            borderRadius: 999,
+            borderWidth: 1,
+            borderColor: BRAND.primary,
+          }}>
+            <Text className="font-body text-xs" style={{ color: BRAND.primary }}>Done</Text>
+          </View>
+        ) : null}
       </View>
 
-      {suggestWeight !== null && !done && (
-        <Text className="text-accent font-body text-xs mb-2">↑ Try {suggestWeight}kg (last: {lastSet!.weight}kg × {lastSet!.reps})</Text>
-      )}
+      {suggestWeight !== null && !done ? (
+        <Text className="font-body text-xs" style={{ color: BRAND.accent, marginBottom: SPACING.sm }}>
+          ↑ Try {suggestWeight}kg (last: {lastSet!.weight}kg × {lastSet!.reps})
+        </Text>
+      ) : null}
 
-      <View className="flex-row flex-wrap gap-2">
-        {logged.map((log) => (
-          <View key={log.id} className="bg-surface border border-border rounded px-2 py-1">
-            <Text className="text-text font-mono text-xs">{log.weight}kg × {log.reps}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm, alignItems: 'center' }}>
+        {logged.map(log => (
+          <View
+            key={log.id}
+            accessible
+            accessibilityLabel={`Logged ${log.weight} kilograms for ${log.reps} reps`}
+            style={{
+              backgroundColor: SURFACES.surface,
+              borderWidth: 1,
+              borderColor: BORDER,
+              borderRadius: 8,
+              paddingHorizontal: SPACING.sm,
+              paddingVertical: SPACING.xs,
+            }}
+          >
+            <Text className="font-mono text-xs" style={{ color: TEXT.primary }}>
+              {log.weight}kg × {log.reps}
+            </Text>
           </View>
         ))}
-        {!done && (
-          <TouchableOpacity
+
+        {!done ? (
+          <Pressable
+            testID={`log-set-${exercise.name}`}
             onPress={() => onLogSet(logged.length + 1, lastSet?.weight ?? 0, parseInt(exercise.reps) || 8)}
-            className="bg-primary/10 border border-primary/30 rounded px-3 py-1">
-            <Text className="text-primary font-body text-xs">+ Set {logged.length + 1}</Text>
-          </TouchableOpacity>
-        )}
+            accessibilityRole="button"
+            accessibilityLabel={`Log set ${logged.length + 1} of ${exercise.name}`}
+            hitSlop={INTERACTION.hitSlop}
+            style={({ pressed }) => [
+              {
+                minHeight: 44,
+                justifyContent: 'center',
+                paddingHorizontal: SPACING.lg,
+                borderRadius: 999,
+                borderWidth: 1,
+                borderColor: BRAND.primary,
+              },
+              pressed
+                ? { opacity: INTERACTION.pressedOpacity, transform: [{ scale: INTERACTION.pressedScale }] }
+                : null,
+            ]}
+          >
+            <Text className="font-display text-xs" style={{ color: BRAND.primary }}>
+              + Set {logged.length + 1}
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
-    </View>
+    </Card>
   )
 }

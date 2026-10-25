@@ -1,9 +1,14 @@
 import { useState } from 'react'
-import { View, Text, TouchableOpacity, Switch, ScrollView, Alert, ActivityIndicator } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { router } from 'expo-router'
+import { View, Text, Switch, Alert, ActivityIndicator } from 'react-native'
 import { buildExportData, shareExport } from '../../../src/services/exportService'
 import { todayStr } from '../../../src/services/nutritionService'
+import Screen from '../../../src/components/ui/Screen'
+import Card from '../../../src/components/ui/Card'
+import Button from '../../../src/components/ui/Button'
+import SectionHeader from '../../../src/components/ui/SectionHeader'
+import BackLink from '../../../src/components/ui/BackLink'
+import Reveal from '../../../src/components/ui/Reveal'
+import { SPACING, TYPE, BRAND, BORDER, TEXT, SURFACES } from '../../../src/theme/tokens'
 
 const LABELS: Record<string, string> = {
   workoutSessions: 'Workout Sessions',
@@ -12,15 +17,19 @@ const LABELS: Record<string, string> = {
   personalRecords: 'Personal Records',
 }
 
+const EXPORT_WINDOW_DAYS = 30
+
 export default function SettingsScreen() {
   const today    = todayStr()
-  const monthAgo = new Date(Date.now() - 30 * 86400000).toISOString().split('T')[0]
+  const monthAgo = new Date(Date.now() - EXPORT_WINDOW_DAYS * 86400000).toISOString().split('T')[0]
   const [include, setInclude] = useState({ workoutSessions: true, exerciseLogs: true, nutritionLogs: true, personalRecords: true })
   const [exporting, setExporting] = useState(false)
 
   function toggle(key: keyof typeof include) {
     setInclude(prev => ({ ...prev, [key]: !prev[key] }))
   }
+
+  const nothingSelected = !Object.values(include).some(Boolean)
 
   async function handleExport() {
     setExporting(true)
@@ -35,31 +44,55 @@ export default function SettingsScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-bg">
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
-        <TouchableOpacity onPress={() => router.back()} className="mb-4">
-          <Text className="text-soft font-body">← Back</Text>
-        </TouchableOpacity>
-        <Text className="text-text font-display text-2xl mb-4">Settings</Text>
-        <Text className="text-soft font-body text-xs uppercase mb-2">Export Data (Last 30 Days)</Text>
+    <Screen testID="settings">
+      <BackLink />
+      <Reveal>
+        <Text className="text-text font-display" style={{ fontSize: TYPE.displayMd, marginBottom: SPACING.lg }}>
+          Settings
+        </Text>
+      </Reveal>
 
-        {(Object.keys(include) as Array<keyof typeof include>).map(key => (
-          <View key={key} className="flex-row justify-between items-center bg-card border border-border rounded-xl px-4 py-3 mb-2">
-            <Text className="text-text font-body">{LABELS[key]}</Text>
+      <SectionHeader title={`Export data · last ${EXPORT_WINDOW_DAYS} days`} />
+
+      {(Object.keys(include) as Array<keyof typeof include>).map((key, i) => (
+        <Reveal key={key} index={i} style={{ marginBottom: SPACING.sm }}>
+          <Card style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text className="text-text font-body" style={{ flex: 1 }}>{LABELS[key]}</Text>
             <Switch
+              testID={`toggle-${key}`}
               value={include[key]}
               onValueChange={() => toggle(key)}
-              trackColor={{ false: '#2a2a2a', true: '#f97316' }}
-              thumbColor="#f5f5f5"
+              accessibilityLabel={`Include ${LABELS[key]} in export`}
+              trackColor={{ false: BORDER, true: BRAND.primary }}
+              thumbColor={TEXT.primary}
             />
-          </View>
-        ))}
+          </Card>
+        </Reveal>
+      ))}
 
-        <TouchableOpacity onPress={handleExport} disabled={exporting}
-          className="mt-4 bg-primary py-4 rounded-lg items-center">
-          {exporting ? <ActivityIndicator color="#0f0f0f" /> : <Text className="text-bg font-display">Export to Device</Text>}
-        </TouchableOpacity>
-      </ScrollView>
-    </SafeAreaView>
+      <View style={{ marginTop: SPACING.lg }}>
+        {exporting ? (
+          <ActivityIndicator color={BRAND.primary} style={{ paddingVertical: SPACING.md }} />
+        ) : (
+          <Button
+            testID="export"
+            label="Export to Device"
+            disabled={nothingSelected}
+            onPress={handleExport}
+          />
+        )}
+        {nothingSelected ? (
+          <Text className="font-body text-xs" style={{ color: TEXT.muted, textAlign: 'center', marginTop: SPACING.sm }}>
+            Select at least one data type to export.
+          </Text>
+        ) : (
+          <Text className="font-body text-xs" style={{ color: TEXT.muted, textAlign: 'center', marginTop: SPACING.sm }}>
+            {monthAgo} to {today}
+          </Text>
+        )}
+      </View>
+
+      <View style={{ height: SPACING.xl, backgroundColor: SURFACES.bg }} />
+    </Screen>
   )
 }

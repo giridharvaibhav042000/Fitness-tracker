@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
-import { View, Text, TouchableOpacity } from 'react-native'
+import { View, Text } from 'react-native'
 import * as Haptics from 'expo-haptics'
+import Button from './ui/Button'
+import { SPACING, BRAND } from '../theme/tokens'
 
 type Props = { seconds: number; onDone: () => void }
 
@@ -25,16 +27,21 @@ export default function RestTimer({ seconds, onDone }: Props) {
 
   const mins = Math.floor(remaining / 60)
   const secs = remaining % 60
+  const clock = `${mins}:${String(secs).padStart(2, '0')}`
 
   return (
-    <View className="items-center py-4">
-      <Text className="text-soft font-body text-sm mb-2">Rest Timer</Text>
-      <Text className="text-primary font-mono text-4xl">
-        {mins}:{String(secs).padStart(2, '0')}
+    <View style={{ alignItems: 'center', paddingVertical: SPACING.lg }}>
+      <Text className="text-soft font-body text-sm" style={{ marginBottom: SPACING.sm }}>Rest Timer</Text>
+      <Text
+        testID="rest-clock"
+        className="font-mono"
+        accessibilityLiveRegion="polite"
+        accessibilityLabel={`${mins} minutes ${secs} seconds remaining`}
+        style={{ color: BRAND.primary, fontSize: 44, marginBottom: SPACING.md }}
+      >
+        {clock}
       </Text>
-      <TouchableOpacity onPress={onDone} className="mt-3 px-6 py-2 border border-border rounded-full">
-        <Text className="text-soft font-body text-sm">Skip</Text>
-      </TouchableOpacity>
+      <Button testID="rest-skip" label="Skip" variant="ghost" onPress={onDone} />
     </View>
   )
 }

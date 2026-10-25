@@ -1,6 +1,9 @@
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { router } from 'expo-router'
+import { Text } from 'react-native'
+import Screen from '../../../src/components/ui/Screen'
+import Card from '../../../src/components/ui/Card'
+import BackLink from '../../../src/components/ui/BackLink'
+import Reveal from '../../../src/components/ui/Reveal'
+import { SPACING, TYPE, BRAND } from '../../../src/theme/tokens'
 
 const TIPS = [
   { title: 'Progressive Overload', body: 'Increase weight or reps each week by 2.5–5%. Track every set to spot plateaus early.' },
@@ -13,19 +16,24 @@ const TIPS = [
 
 export default function TrainingGuideScreen() {
   return (
-    <SafeAreaView className="flex-1 bg-bg">
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
-        <TouchableOpacity onPress={() => router.back()} className="mb-4">
-          <Text className="text-soft font-body">← Back</Text>
-        </TouchableOpacity>
-        <Text className="text-text font-display text-2xl mb-4">Training Guide</Text>
-        {TIPS.map(tip => (
-          <View key={tip.title} className="bg-card border border-border rounded-xl p-4 mb-3">
-            <Text className="text-primary font-display text-base mb-2">{tip.title}</Text>
+    <Screen testID="training-guide">
+      <BackLink />
+      <Reveal>
+        <Text className="text-text font-display" style={{ fontSize: TYPE.displayMd, marginBottom: SPACING.lg }}>
+          Training Guide
+        </Text>
+      </Reveal>
+
+      {TIPS.map((tip, i) => (
+        <Reveal key={tip.title} index={i} style={{ marginBottom: SPACING.md }}>
+          <Card testID={`tip-${i}`}>
+            <Text className="font-display text-base" style={{ color: BRAND.primary, marginBottom: SPACING.sm }}>
+              {tip.title}
+            </Text>
             <Text className="text-soft font-body text-sm" style={{ lineHeight: 20 }}>{tip.body}</Text>
-          </View>
-        ))}
-      </ScrollView>
-    </SafeAreaView>
+          </Card>
+        </Reveal>
+      ))}
+    </Screen>
   )
 }

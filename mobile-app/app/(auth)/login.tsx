@@ -1,7 +1,12 @@
 import { useState } from 'react'
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native'
+import { View, Text } from 'react-native'
 import { router } from 'expo-router'
 import { useAuth } from '../../src/hooks/useAuth'
+import Screen from '../../src/components/ui/Screen'
+import Button from '../../src/components/ui/Button'
+import TextField from '../../src/components/ui/TextField'
+import Reveal from '../../src/components/ui/Reveal'
+import { SPACING, TYPE, STATUS } from '../../src/theme/tokens'
 
 export default function LoginScreen() {
   const { signIn }        = useAuth()
@@ -20,30 +25,57 @@ export default function LoginScreen() {
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1 bg-bg">
-      <View className="flex-1 justify-center px-6">
-        <Text className="text-primary font-display text-4xl mb-2">FITNESS</Text>
-        <Text className="text-soft font-body text-base mb-10">Track. Progress. Perform.</Text>
+    <Screen testID="login" scroll={false} keyboardAvoiding>
+      <View style={{ flex: 1, justifyContent: 'center' }}>
+        <Reveal>
+          <Text className="text-primary font-display" style={{ fontSize: TYPE.stat, letterSpacing: 2 }}>
+            FITNESS
+          </Text>
+          <Text className="text-soft font-body text-base" style={{ marginBottom: SPACING.xl * 1.5 }}>
+            Track. Progress. Perform.
+          </Text>
+        </Reveal>
 
-        <TextInput
-          className="bg-surface border border-border text-text font-body px-4 py-3 rounded-lg mb-3"
-          placeholder="Email" placeholderTextColor="#52525b"
-          value={email} onChangeText={setEmail}
-          autoCapitalize="none" keyboardType="email-address"
-        />
-        <TextInput
-          className="bg-surface border border-border text-text font-body px-4 py-3 rounded-lg mb-4"
-          placeholder="Password" placeholderTextColor="#52525b"
-          value={pass} onChangeText={setPass} secureTextEntry
-        />
+        <Reveal index={1}>
+          <TextField
+            testID="login-email"
+            value={email}
+            onChangeText={setEmail}
+            label="Email"
+            placeholder="you@example.com"
+            autoCapitalize="none"
+            keyboardType="email-address"
+            style={{ marginBottom: SPACING.md }}
+          />
+          <TextField
+            testID="login-password"
+            value={pass}
+            onChangeText={setPass}
+            label="Password"
+            placeholder="••••••••"
+            secureTextEntry
+            style={{ marginBottom: SPACING.lg }}
+          />
 
-        {!!error && <Text className="text-danger font-body text-sm mb-3">{error}</Text>}
+          {error ? (
+            <Text
+              testID="login-error"
+              accessibilityRole="alert"
+              className="font-body text-sm"
+              style={{ color: STATUS.bad, marginBottom: SPACING.md }}
+            >
+              {error}
+            </Text>
+          ) : null}
 
-        <TouchableOpacity onPress={handleLogin} disabled={busy}
-          className="bg-primary py-4 rounded-lg items-center">
-          {busy ? <ActivityIndicator color="#0f0f0f" /> : <Text className="text-bg font-display text-base">Sign In</Text>}
-        </TouchableOpacity>
+          <Button
+            testID="login-submit"
+            label={busy ? 'Signing in…' : 'Sign In'}
+            disabled={busy}
+            onPress={handleLogin}
+          />
+        </Reveal>
       </View>
-    </KeyboardAvoidingView>
+    </Screen>
   )
 }

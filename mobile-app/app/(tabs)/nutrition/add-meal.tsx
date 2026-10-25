@@ -1,20 +1,37 @@
 import { useState } from 'react'
-import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, Alert, KeyboardAvoidingView, Platform } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { View, Text, ActivityIndicator, Alert } from 'react-native'
 import { router } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
 import { useNutrition } from '../../../src/hooks/useNutrition'
 import { analyzeText, analyzeImage } from '../../../src/services/aiNutritionService'
+import Screen from '../../../src/components/ui/Screen'
+import Card from '../../../src/components/ui/Card'
+import Button from '../../../src/components/ui/Button'
+import TextField from '../../../src/components/ui/TextField'
+import SectionHeader from '../../../src/components/ui/SectionHeader'
+import BackLink from '../../../src/components/ui/BackLink'
+import Reveal from '../../../src/components/ui/Reveal'
+import { SPACING, TYPE, BRAND, TEXT } from '../../../src/theme/tokens'
 
 export default function AddMealScreen() {
-  const { addMeal }              = useNutrition()
-  const [name, setName]          = useState('')
-  const [protein, setProtein]    = useState('')
-  const [carbs, setCarbs]        = useState('')
-  const [fats, setFats]          = useState('')
-  const [calories, setCalories]  = useState('')
-  const [aiText, setAiText]      = useState('')
+  const { addMeal }               = useNutrition()
+  const [name, setName]           = useState('')
+  const [protein, setProtein]     = useState('')
+  const [carbs, setCarbs]         = useState('')
+  const [fats, setFats]           = useState('')
+  const [calories, setCalories]   = useState('')
+  const [aiText, setAiText]       = useState('')
   const [analyzing, setAnalyzing] = useState(false)
+  const [saving, setSaving]       = useState(false)
+
+  const macroFields = [
+    { key: 'protein',  label: 'Protein (g)', value: protein,  set: setProtein },
+    { key: 'carbs',    label: 'Carbs (g)',   value: carbs,    set: setCarbs },
+    { key: 'fats',     label: 'Fats (g)',    value: fats,     set: setFats },
+    { key: 'calories', label: 'Calories',    value: calories, set: setCalories },
+  ]
+
+  const hasMacros = !!(protein || carbs || fats)
 
   function fillFromAI(result: any) {
     if (result.name)     setName(String(result.name))
@@ -44,59 +61,108 @@ export default function AddMealScreen() {
   }
 
   async function handleSave() {
-    if (!protein && !carbs && !fats) { Alert.alert('Enter macros'); return }
-    await addMeal({
-      name: name || 'Meal',
-      protein: parseFloat(protein) || 0,
-      carbs: parseFloat(carbs) || 0,
-      fats: parseFloat(fats) || 0,
-      calories: parseFloat(calories) || 0,
-      fiber: 0,
-    })
-    router.back()
+    if (!hasMacros) { Alert.alert('Enter macros', 'Add at least one of protein, carbs or fats.'); return }
+    setSaving(true)
+    try {
+      await addMeal({
+        name: name || 'Meal',
+        protein: parseFloat(protein) || 0,
+        carbs: parseFloat(carbs) || 0,
+        fats: parseFloat(fats) || 0,
+        calories: parseFloat(calories) || 0,
+        fiber: 0,
+      })
+      router.back()
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-bg">
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
-        <ScrollView contentContainerStyle={{ padding: 16 }}>
-          <TouchableOpacity onPress={() => router.back()} className="mb-4">
-            <Text className="text-soft font-body">← Back</Text>
-          </TouchableOpacity>
-          <Text className="text-text font-display text-2xl mb-4">Add Meal</Text>
+    <Screen testID="add-meal" keyboardAvoiding>
+      <BackLink />
+      <Reveal>
+        <Text className="text-text font-display" style={{ fontSize: TYPE.displayMd, marginBottom: SPACING.lg }}>
+          Add Meal
+        </Text>
+      </Reveal>
 
-          <View className="bg-card border border-border rounded-xl p-4 mb-4">
-            <Text className="text-soft font-body text-xs uppercase mb-2">AI Analysis</Text>
-            <TextInput className="bg-surface border border-border text-text font-body px-3 py-2 rounded-lg mb-2"
-              placeholder="Describe your meal..." placeholderTextColor="#52525b"
-              value={aiText} onChangeText={setAiText} multiline />
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <TouchableOpacity onPress={handleAIText} disabled={analyzing}
-                className="flex-1 bg-primary/10 border border-primary/30 py-2 rounded-lg items-center">
-                {analyzing ? <ActivityIndicator color="#f97316" size="small" /> : <Text className="text-primary font-body text-sm">Analyze Text</Text>}
-              </TouchableOpacity>
-              <TouchableOpacity onPress={handleCamera} disabled={analyzing}
-                className="flex-1 bg-accent/10 border border-accent/30 py-2 rounded-lg items-center">
-                <Text className="text-accent font-body text-sm">📷 Photo</Text>
-              </TouchableOpacity>
+      <SectionHeader title="AI Analysis" />
+      <Reveal index={1}>
+        <Card testID="ai-card" elevation="elevated" style={{ marginBottom: SPACING.xl }}>
+          <TextField
+            testID="ai-text"
+            value={aiText}
+            onChangeText={setAiText}
+            placeholder="Describe your meal..."
+            label="Describe your meal"
+            multiline
+            surface="surface"
+            style={{ marginBottom: SPACING.md }}
+          />
+          {analyzing ? (
+            <ActivityIndicator color={BRAND.primary} style={{ paddingVertical: SPACING.md }} />
+          ) : (
+            <View style={{ flexDirection: 'row', gap: SPACING.sm }}>
+              <View style={{ flex: 1 }}>
+                <Button
+                  testID="ai-analyze"
+                  label="Analyze Text"
+                  variant="secondary"
+                  disabled={!aiText.trim()}
+                  onPress={handleAIText}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Button testID="ai-photo" label="📷 Photo" variant="secondary" onPress={handleCamera} />
+              </View>
             </View>
-          </View>
+          )}
+        </Card>
+      </Reveal>
 
-          <TextInput className="bg-surface border border-border text-text font-body px-4 py-3 rounded-lg mb-3"
-            placeholder="Meal name" placeholderTextColor="#52525b" value={name} onChangeText={setName} />
+      <SectionHeader title="Details" />
+      <Reveal index={2}>
+        <TextField
+          testID="meal-name"
+          value={name}
+          onChangeText={setName}
+          placeholder="Meal name"
+          label="Name"
+          style={{ marginBottom: SPACING.md }}
+        />
 
-          {([['Protein (g)', protein, setProtein], ['Carbs (g)', carbs, setCarbs], ['Fats (g)', fats, setFats], ['Calories', calories, setCalories]] as const).map(([label, value, setter]) => (
-            <TextInput key={label}
-              className="bg-surface border border-border text-text font-body px-4 py-3 rounded-lg mb-3"
-              placeholder={label} placeholderTextColor="#52525b"
-              value={value} onChangeText={setter as any} keyboardType="decimal-pad" />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm }}>
+          {macroFields.map(field => (
+            <TextField
+              key={field.key}
+              testID={`meal-${field.key}`}
+              style={{ flexBasis: '47%', flexGrow: 1 }}
+              label={field.label}
+              placeholder="0"
+              value={field.value}
+              onChangeText={field.set}
+              keyboardType="decimal-pad"
+              align="center"
+              mono
+            />
           ))}
+        </View>
+      </Reveal>
 
-          <TouchableOpacity onPress={handleSave} className="bg-primary py-4 rounded-lg items-center mt-2">
-            <Text className="text-bg font-display">Save Meal</Text>
-          </TouchableOpacity>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      <View style={{ marginTop: SPACING.xl }}>
+        <Button
+          testID="meal-save"
+          label={saving ? 'Saving…' : 'Save Meal'}
+          disabled={!hasMacros || saving}
+          onPress={handleSave}
+        />
+        {!hasMacros ? (
+          <Text className="font-body text-xs" style={{ color: TEXT.muted, textAlign: 'center', marginTop: SPACING.sm }}>
+            Enter at least one macro to save.
+          </Text>
+        ) : null}
+      </View>
+    </Screen>
   )
 }
