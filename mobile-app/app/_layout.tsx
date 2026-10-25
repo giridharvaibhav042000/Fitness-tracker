@@ -8,6 +8,11 @@ import { hydrateFromSupabase } from '../src/services/workoutService'
 import { hydrateFromSupabase as hydrateNutrition } from '../src/services/nutritionService'
 import OfflineBanner from '../src/components/OfflineBanner'
 
+// Boot into the app, not the login screen. A restored session (or the auth
+// bypass) then needs no redirect at all; only a genuinely missing user is
+// bounced to `(auth)/login` by the effect below.
+export const unstable_settings = { initialRouteName: '(tabs)' }
+
 export default function RootLayout() {
   const { user, loading } = useAuth()
 
@@ -24,8 +29,8 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <OfflineBanner />
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="(auth)" />
       </Stack>
     </SafeAreaProvider>
   )
