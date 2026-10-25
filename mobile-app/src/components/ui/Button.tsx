@@ -1,7 +1,7 @@
 import { Pressable, Text, type ViewStyle } from 'react-native'
-import { BRAND, SPACING, SURFACES, TEXT, INTERACTION } from '../../theme/tokens'
+import { BRAND, SPACING, SURFACES, TEXT, STATUS, INTERACTION } from '../../theme/tokens'
 
-type Variant = 'primary' | 'secondary' | 'ghost'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 export type ButtonProps = {
   label: string
@@ -15,12 +15,14 @@ const CONTAINER: Record<Variant, ViewStyle> = {
   primary:   { backgroundColor: BRAND.primary, borderColor: BRAND.primary, borderWidth: 1 },
   secondary: { backgroundColor: 'transparent', borderColor: BRAND.primary, borderWidth: 1 },
   ghost:     { backgroundColor: 'transparent', borderColor: 'transparent', borderWidth: 1 },
+  danger:    { backgroundColor: 'transparent', borderColor: STATUS.bad, borderWidth: 1 },
 }
 
 const LABEL_COLOR: Record<Variant, string> = {
   primary: SURFACES.bg,
   secondary: BRAND.primary,
   ghost: TEXT.soft,
+  danger: STATUS.bad,
 }
 
 export default function Button({ label, onPress, variant = 'primary', disabled = false, testID }: ButtonProps) {
