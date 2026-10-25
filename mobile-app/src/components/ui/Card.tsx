@@ -1,5 +1,6 @@
 import { View, Pressable, type StyleProp, type ViewStyle } from 'react-native'
-import { SURFACES, SPACING, BORDER, ELEVATION, INTERACTION } from '../../theme/tokens'
+import { SURFACES, SPACING, BORDER, ELEVATION } from '../../theme/tokens'
+import { usePressed, PRESSED_STYLE } from './usePressed'
 
 type Elevation = 'flat' | 'default' | 'elevated'
 
@@ -49,6 +50,7 @@ export default function Card({
   style,
 }: CardProps) {
   const surfaceStyle = styleFor(elevation)
+  const { pressed, pressHandlers } = usePressed()
 
   if (!onPress) {
     return (
@@ -67,16 +69,11 @@ export default function Card({
     <Pressable
       testID={testID}
       onPress={onPress}
+      {...pressHandlers}
       accessibilityRole="button"
       accessible={accessible}
       accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [
-        surfaceStyle,
-        pressed
-          ? { opacity: INTERACTION.pressedOpacity, transform: [{ scale: INTERACTION.pressedScale }] }
-          : null,
-        style,
-      ]}
+      style={[surfaceStyle, pressed ? PRESSED_STYLE : null, style]}
     >
       {children}
     </Pressable>

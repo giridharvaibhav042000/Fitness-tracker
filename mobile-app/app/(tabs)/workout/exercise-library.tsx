@@ -7,8 +7,38 @@ import TextField from '../../../src/components/ui/TextField'
 import EmptyState from '../../../src/components/ui/EmptyState'
 import BackLink from '../../../src/components/ui/BackLink'
 import { SPACING, TYPE, BRAND, INTERACTION } from '../../../src/theme/tokens'
+import { usePressed, PRESSED_STYLE } from '../../../src/components/ui/usePressed'
 
 const ALL_EXERCISES = getAllExercises()
+
+function WatchLink({ name, url, testID }: { name: string; url: string; testID: string }) {
+  const { pressed, pressHandlers } = usePressed()
+
+  return (
+    <Pressable
+      testID={testID}
+      onPress={() => Linking.openURL(url)}
+      {...pressHandlers}
+      accessibilityRole="link"
+      accessibilityLabel={`Watch ${name} demonstration`}
+      hitSlop={INTERACTION.hitSlop}
+      style={[
+        {
+          minHeight: 44,
+          justifyContent: 'center',
+          paddingHorizontal: SPACING.md,
+          marginLeft: SPACING.sm,
+          borderRadius: 999,
+          borderWidth: 1,
+          borderColor: BRAND.accent,
+        },
+        pressed ? PRESSED_STYLE : null,
+      ]}
+    >
+      <Text className="font-body text-xs" style={{ color: BRAND.accent }}>▶ Watch</Text>
+    </Pressable>
+  )
+}
 
 export default function ExerciseLibraryScreen() {
   const [query, setQuery] = useState('')
@@ -56,29 +86,7 @@ export default function ExerciseLibraryScreen() {
                 <Text className="text-muted font-body text-xs">{item.sets} sets × {item.reps} reps</Text>
               </View>
               {item.youtube ? (
-                <Pressable
-                  testID={`watch-${item.name}`}
-                  onPress={() => Linking.openURL(item.youtube)}
-                  accessibilityRole="link"
-                  accessibilityLabel={`Watch ${item.name} demonstration`}
-                  hitSlop={INTERACTION.hitSlop}
-                  style={({ pressed }) => [
-                    {
-                      minHeight: 44,
-                      justifyContent: 'center',
-                      paddingHorizontal: SPACING.md,
-                      marginLeft: SPACING.sm,
-                      borderRadius: 999,
-                      borderWidth: 1,
-                      borderColor: BRAND.accent,
-                    },
-                    pressed
-                      ? { opacity: INTERACTION.pressedOpacity, transform: [{ scale: INTERACTION.pressedScale }] }
-                      : null,
-                  ]}
-                >
-                  <Text className="font-body text-xs" style={{ color: BRAND.accent }}>▶ Watch</Text>
-                </Pressable>
+                <WatchLink testID={`watch-${item.name}`} name={item.name} url={item.youtube} />
               ) : null}
             </View>
           </Card>

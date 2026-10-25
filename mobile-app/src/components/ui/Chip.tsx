@@ -1,5 +1,6 @@
 import { Pressable, Text } from 'react-native'
-import { BRAND, SPACING, BORDER, SURFACES, INTERACTION } from '../../theme/tokens'
+import { BRAND, SPACING, BORDER, SURFACES } from '../../theme/tokens'
+import { usePressed, PRESSED_STYLE } from './usePressed'
 
 export type ChipProps = {
   label: string
@@ -9,13 +10,16 @@ export type ChipProps = {
 }
 
 export default function Chip({ label, selected = false, onPress, testID }: ChipProps) {
+  const { pressed, pressHandlers } = usePressed()
+
   return (
     <Pressable
       testID={testID}
       onPress={onPress}
+      {...pressHandlers}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      style={({ pressed }) => [
+      style={[
         {
           minHeight: 44,
           justifyContent: 'center',
@@ -25,9 +29,7 @@ export default function Chip({ label, selected = false, onPress, testID }: ChipP
           borderColor: selected ? BRAND.primary : BORDER,
           backgroundColor: selected ? BRAND.primary : 'transparent',
         },
-        pressed
-          ? { opacity: INTERACTION.pressedOpacity, transform: [{ scale: INTERACTION.pressedScale }] }
-          : null,
+        pressed ? PRESSED_STYLE : null,
       ]}
     >
       <Text

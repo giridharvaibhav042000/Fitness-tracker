@@ -42,16 +42,16 @@ describe('Card', () => {
     expect(screen.getByTestId('c').props.accessibilityRole).toBeUndefined()
   })
 
-  it('dims the pressed state with the shared interaction tokens', () => {
-    const style = pressableStyleOf(<Card testID="c" onPress={() => {}}><Text>x</Text></Card>, 'c')
+  it('dims the pressed state with the shared interaction tokens', async () => {
+    const style = await pressableStyleOf(<Card testID="c" onPress={() => {}}><Text>x</Text></Card>, 'c')
     const flat = flattenStyle(style, { pressed: true })
     expect(flat.opacity).toBe(INTERACTION.pressedOpacity)
     expect(flat.transform).toEqual([{ scale: INTERACTION.pressedScale }])
   })
 
-  it('applies no pressed feedback when unpressed', () => {
-    const style = pressableStyleOf(<Card testID="c" onPress={() => {}}><Text>x</Text></Card>, 'c')
-    const flat = flattenStyle(style, { pressed: false })
+  it('applies no pressed feedback when unpressed', async () => {
+    await render(<Card testID="c" onPress={() => {}}><Text>x</Text></Card>)
+    const flat = flattenStyle(screen.getByTestId('c').props.style)
     expect(flat.opacity).toBeUndefined()
     expect(flat.transform).toBeUndefined()
   })

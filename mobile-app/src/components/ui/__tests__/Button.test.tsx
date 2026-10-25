@@ -66,15 +66,15 @@ describe('Button', () => {
     )
   })
 
-  it('dims the pressed state with the shared interaction tokens', () => {
-    const style = pressableStyleOf(<Button label="Save" onPress={() => {}} testID="b" />, 'b')
+  it('dims the pressed state with the shared interaction tokens', async () => {
+    const style = await pressableStyleOf(<Button label="Save" onPress={() => {}} testID="b" />, 'b')
     const flat = flattenStyle(style, { pressed: true })
     expect(flat.opacity).toBe(INTERACTION.pressedOpacity)
     expect(flat.transform).toEqual([{ scale: INTERACTION.pressedScale }])
   })
 
-  it('does not apply pressed feedback while disabled', () => {
-    const style = pressableStyleOf(<Button label="Save" onPress={() => {}} disabled testID="b" />, 'b')
+  it('does not apply pressed feedback while disabled', async () => {
+    const style = await pressableStyleOf(<Button label="Save" onPress={() => {}} disabled testID="b" />, 'b')
     const flat = flattenStyle(style, { pressed: true })
     expect(flat.opacity).toBe(INTERACTION.disabledOpacity)
     expect(flat.transform).toBeUndefined()

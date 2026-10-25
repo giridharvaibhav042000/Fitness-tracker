@@ -1,6 +1,7 @@
 import { View, Text, Pressable } from 'react-native'
 import Card from './ui/Card'
 import { SPACING, BRAND, SURFACES, BORDER, TEXT, INTERACTION } from '../theme/tokens'
+import { usePressed, PRESSED_STYLE } from './ui/usePressed'
 
 type Props = {
   exercise: { name: string; sets: number; reps: string; compulsory?: boolean }
@@ -13,6 +14,7 @@ type Props = {
 const PROGRESSION_STEP_KG = 2.5
 
 export default function ExerciseCard({ exercise, logs, lastSet, onLogSet }: Props) {
+  const { pressed, pressHandlers } = usePressed()
   const logged = logs.filter(l => l.exercise_name === exercise.name)
   const done   = logged.length >= exercise.sets
   const suggestWeight = lastSet ? lastSet.weight + PROGRESSION_STEP_KG : null
@@ -73,10 +75,11 @@ export default function ExerciseCard({ exercise, logs, lastSet, onLogSet }: Prop
           <Pressable
             testID={`log-set-${exercise.name}`}
             onPress={() => onLogSet(logged.length + 1, lastSet?.weight ?? 0, parseInt(exercise.reps) || 8)}
+            {...pressHandlers}
             accessibilityRole="button"
             accessibilityLabel={`Log set ${logged.length + 1} of ${exercise.name}`}
             hitSlop={INTERACTION.hitSlop}
-            style={({ pressed }) => [
+            style={[
               {
                 minHeight: 44,
                 justifyContent: 'center',
@@ -85,9 +88,7 @@ export default function ExerciseCard({ exercise, logs, lastSet, onLogSet }: Prop
                 borderWidth: 1,
                 borderColor: BRAND.primary,
               },
-              pressed
-                ? { opacity: INTERACTION.pressedOpacity, transform: [{ scale: INTERACTION.pressedScale }] }
-                : null,
+              pressed ? PRESSED_STYLE : null,
             ]}
           >
             <Text className="font-display text-xs" style={{ color: BRAND.primary }}>

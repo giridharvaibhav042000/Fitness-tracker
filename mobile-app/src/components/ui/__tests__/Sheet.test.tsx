@@ -78,8 +78,8 @@ describe('Sheet', () => {
     expect(screen.getByTestId('s-close').props.hitSlop).toBe(INTERACTION.hitSlop)
   })
 
-  it('dims the pressed close control with the shared interaction tokens', () => {
-    const style = pressableStyleOf(
+  it('dims the pressed close control with the shared interaction tokens', async () => {
+    const style = await pressableStyleOf(
       <Sheet visible onClose={() => {}} title="Log weight" testID="s"><Text>body</Text></Sheet>,
       's-close'
     )

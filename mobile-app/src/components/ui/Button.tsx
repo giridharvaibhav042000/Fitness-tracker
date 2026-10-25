@@ -1,5 +1,6 @@
 import { Pressable, Text, type ViewStyle } from 'react-native'
 import { BRAND, SPACING, SURFACES, TEXT, STATUS, INTERACTION } from '../../theme/tokens'
+import { usePressed, PRESSED_STYLE } from './usePressed'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
@@ -26,14 +27,17 @@ const LABEL_COLOR: Record<Variant, string> = {
 }
 
 export default function Button({ label, onPress, variant = 'primary', disabled = false, testID }: ButtonProps) {
+  const { pressed, pressHandlers } = usePressed()
+
   return (
     <Pressable
       testID={testID}
       onPress={onPress}
+      {...pressHandlers}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
-      style={({ pressed }) => [
+      style={[
         {
           minHeight: 44,
           alignItems: 'center',
@@ -43,9 +47,7 @@ export default function Button({ label, onPress, variant = 'primary', disabled =
           opacity: disabled ? INTERACTION.disabledOpacity : 1,
         },
         CONTAINER[variant],
-        pressed && !disabled
-          ? { opacity: INTERACTION.pressedOpacity, transform: [{ scale: INTERACTION.pressedScale }] }
-          : null,
+        pressed && !disabled ? PRESSED_STYLE : null,
       ]}
     >
       <Text className="font-display text-base" style={{ color: LABEL_COLOR[variant] }}>{label}</Text>

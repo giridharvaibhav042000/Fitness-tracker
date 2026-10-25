@@ -10,6 +10,7 @@ import Button from '../../../src/components/ui/Button'
 import Reveal from '../../../src/components/ui/Reveal'
 import { MACRO_TARGETS } from '../../../src/config/targets'
 import { CHART_COLORS, SPACING, TEXT, STATUS, INTERACTION } from '../../../src/theme/tokens'
+import { usePressed, PRESSED_STYLE } from '../../../src/components/ui/usePressed'
 
 function DateStep({ label, dir, disabled, onPress }: {
   label: string
@@ -17,24 +18,46 @@ function DateStep({ label, dir, disabled, onPress }: {
   disabled?: boolean
   onPress: () => void
 }) {
+  const { pressed, pressHandlers } = usePressed()
+
   return (
     <Pressable
       testID={`date-${dir}`}
       onPress={onPress}
+      {...pressHandlers}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={`${dir === 'previous' ? 'Previous' : 'Next'} day`}
       accessibilityState={{ disabled: !!disabled }}
       hitSlop={INTERACTION.hitSlop}
-      style={({ pressed }) => [
+      style={[
         { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
         disabled ? { opacity: INTERACTION.disabledOpacity } : null,
-        pressed && !disabled
-          ? { opacity: INTERACTION.pressedOpacity, transform: [{ scale: INTERACTION.pressedScale }] }
-          : null,
+        pressed && !disabled ? PRESSED_STYLE : null,
       ]}
     >
       <Text className="text-xl" style={{ color: disabled ? TEXT.muted : TEXT.soft }}>{label}</Text>
+    </Pressable>
+  )
+}
+
+function RemoveButton({ label, onPress, testID }: { label: string; onPress: () => void; testID: string }) {
+  const { pressed, pressHandlers } = usePressed()
+
+  return (
+    <Pressable
+      testID={testID}
+      onPress={onPress}
+      {...pressHandlers}
+      accessibilityRole="button"
+      accessibilityLabel={`Remove ${label}`}
+      hitSlop={INTERACTION.hitSlop}
+      style={[
+        { minWidth: 44, minHeight: 44, alignItems: 'flex-end', justifyContent: 'center' },
+        pressed ? PRESSED_STYLE : null,
+      ]}
+    >
+      <Text className="font-body text-sm" style={{ color: STATUS.bad }}>✕</Text>
     </Pressable>
   )
 }
@@ -115,21 +138,11 @@ export default function NutritionScreen() {
                 P {meal.protein}g · C {meal.carbs}g · F {meal.fats}g
               </Text>
             </View>
-            <Pressable
+            <RemoveButton
               testID={`meal-remove-${meal.id}`}
+              label={meal.name ?? 'meal'}
               onPress={() => confirmRemove(meal)}
-              accessibilityRole="button"
-              accessibilityLabel={`Remove ${meal.name ?? 'meal'}`}
-              hitSlop={INTERACTION.hitSlop}
-              style={({ pressed }) => [
-                { minWidth: 44, minHeight: 44, alignItems: 'flex-end', justifyContent: 'center' },
-                pressed
-                  ? { opacity: INTERACTION.pressedOpacity, transform: [{ scale: INTERACTION.pressedScale }] }
-                  : null,
-              ]}
-            >
-              <Text className="font-body text-sm" style={{ color: STATUS.bad }}>✕</Text>
-            </Pressable>
+            />
           </Card>
         </Reveal>
       ))}

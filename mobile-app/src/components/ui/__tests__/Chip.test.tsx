@@ -36,8 +36,8 @@ describe('Chip', () => {
     expect(flat.minHeight).toBeGreaterThanOrEqual(44)
   })
 
-  it('dims the pressed state with the shared interaction tokens', () => {
-    const style = pressableStyleOf(<Chip label="Strength" onPress={() => {}} testID="c" />, 'c')
+  it('dims the pressed state with the shared interaction tokens', async () => {
+    const style = await pressableStyleOf(<Chip label="Strength" onPress={() => {}} testID="c" />, 'c')
     const flat = flattenStyle(style, { pressed: true })
     expect(flat.opacity).toBe(INTERACTION.pressedOpacity)
     expect(flat.transform).toEqual([{ scale: INTERACTION.pressedScale }])

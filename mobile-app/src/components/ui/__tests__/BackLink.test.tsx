@@ -47,8 +47,8 @@ describe('BackLink', () => {
     expect(flat.minHeight).toBeGreaterThanOrEqual(44)
   })
 
-  it('dims the pressed state with the shared interaction tokens', () => {
-    const style = pressableStyleOf(<BackLink testID="b" />, 'b')
+  it('dims the pressed state with the shared interaction tokens', async () => {
+    const style = await pressableStyleOf(<BackLink testID="b" />, 'b')
     const flat = flattenStyle(style, { pressed: true })
     expect(flat.opacity).toBe(INTERACTION.pressedOpacity)
     expect(flat.transform).toEqual([{ scale: INTERACTION.pressedScale }])

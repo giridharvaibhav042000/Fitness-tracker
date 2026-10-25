@@ -37,8 +37,8 @@ describe('SectionHeader', () => {
     expect(screen.getByTestId('h-action').props.hitSlop).toBe(INTERACTION.hitSlop)
   })
 
-  it('dims the pressed action with the shared interaction tokens', () => {
-    const style = pressableStyleOf(
+  it('dims the pressed action with the shared interaction tokens', async () => {
+    const style = await pressableStyleOf(
       <SectionHeader title="Meals" actionLabel="Add" onAction={() => {}} testID="h" />,
       'h-action'
     )

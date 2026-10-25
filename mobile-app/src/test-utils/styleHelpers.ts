@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
-import TestRenderer, { act } from 'react-test-renderer'
+import { render, fireEvent } from '@testing-library/react-native'
 
-/** The slice of Pressable's state-callback argument these tests vary. */
+/** The slice of Pressable's state-callback argument these tests used to vary. */
 export type PressedState = { pressed: boolean }
 
 /**
@@ -13,7 +13,7 @@ export type PressedState = { pressed: boolean }
  *   - the `({ pressed }) => …` callback form Pressable accepts
  *
  * `state` selects which branch of the callback form to resolve; it is ignored
- * for the object and array forms.
+ * for the object and array forms, which is what the primitives now produce.
  */
 export function flattenStyle(
   styleProp: unknown,
@@ -31,29 +31,21 @@ function flattenResolved(resolved: unknown): Record<string, unknown> {
 }
 
 /**
- * Returns a `Pressable`'s raw `style` prop — the `({ pressed }) => …` function itself.
+ * Renders `element`, puts the pressable into its pressed state, and returns the
+ * resulting `style` prop.
  *
- * RNTL's queries return the *host* element, whose style Pressable has already
- * resolved at `pressed: false`, so the pressed branch is unreachable from there.
- * Rendering through react-test-renderer reaches the composite element instead.
- * Pass the result to `flattenStyle(style, { pressed: true })`.
+ * The primitives drive pressed state from `onPressIn`/`onPressOut` rather than
+ * Pressable's `style={({ pressed }) => …}` callback, because NativeWind's JSX
+ * transform drops that callback on device along with the base style. So the
+ * pressed branch is reached by firing the event, not by calling a function.
+ *
+ * A disabled pressable ignores `pressIn`, which is what the disabled-state
+ * tests assert on. Pass the result to `flattenStyle`.
  */
-export function pressableStyleOf(element: ReactElement, testID?: string): unknown {
-  let rendered!: TestRenderer.ReactTestRenderer
-  act(() => {
-    rendered = TestRenderer.create(element)
-  })
-  // Match on the callback style itself rather than on the Pressable type: RN wraps
-  // Pressable in memo/forwardRef, so findAllByType(Pressable) matches nothing. Only
-  // the composite element carries the function — the host View below it is resolved.
-  const matches = rendered.root.findAll(
-    node =>
-      typeof node.props?.style === 'function' &&
-      (testID === undefined || node.props.testID === testID),
-    { deep: true }
-  )
-  if (matches.length === 0) {
-    throw new Error(`No pressable with a callback style found${testID ? ` for testID "${testID}"` : ''}`)
-  }
-  return matches[0].props.style
+export async function pressableStyleOf(element: ReactElement, testID: string): Promise<unknown> {
+  const { getByTestId } = await render(element)
+  await fireEvent(getByTestId(testID), 'pressIn')
+  // Re-query: the press re-renders the component, and the node captured before
+  // the event still carries the unpressed props.
+  return getByTestId(testID).props.style
 }
