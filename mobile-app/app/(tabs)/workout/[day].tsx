@@ -16,8 +16,8 @@ import EmptyState from '../../../src/components/ui/EmptyState'
 import BackLink from '../../../src/components/ui/BackLink'
 import Button from '../../../src/components/ui/Button'
 import Reveal from '../../../src/components/ui/Reveal'
-import { WORKOUT_DATA, DAY_LABELS } from '../../../src/data/workouts'
-import { SPLITS, SPLIT_DATA, isSplitRestDay } from '../../../src/data/splits'
+import { WORKOUT_DATA } from '../../../src/data/workouts'
+import { SPLITS, SPLIT_DATA, isSplitRestDay, getDayLabel } from '../../../src/data/splits'
 import { SPACING, TYPE, BRAND, SURFACES, BORDER, ELEVATION } from '../../../src/theme/tokens'
 
 const SPLIT_DATA_ANY = SPLIT_DATA as Record<string, any>
@@ -87,7 +87,9 @@ export default function DayScreen() {
     }
   }, [setLoggerState, recordSet, checkAndSavePR])
 
-  const dayLabel = DAY_LABELS[day as keyof typeof DAY_LABELS] ?? day
+  // Was hardcoded to the Full Body labels, so every split showed Full Body
+  // day names over its own exercises.
+  const dayLabel = getDayLabel(split, day)
 
   if (isRest) {
     return (

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Animated, AccessibilityInfo, Easing, type StyleProp, type ViewStyle } from 'react-native'
 
 export type RevealProps = {
@@ -9,33 +9,27 @@ export type RevealProps = {
   style?: StyleProp<ViewStyle>
 }
 
-const DURATION = 320
-const STAGGER = 45
-const MAX_STAGGER_STEPS = 8
-const OFFSET = 12
+const DURATION = 260
+const STAGGER = 35
+/** Caps the trickle on long lists: a 12-item day would otherwise take ~1s. */
+const MAX_STAGGER_STEPS = 4
+const OFFSET = 10
 
 /**
- * Mount-time fade + lift. Only `opacity` and `transform` animate, so the whole
- * thing stays on the native driver and never touches layout.
+ * Mount-time fade and lift. Only `opacity` and `transform` animate, so it stays
+ * on the native driver and never touches layout.
  *
- * With "Reduce Motion" enabled the content is rendered at its final values and
- * no animation is scheduled at all.
+ * The animation starts immediately rather than waiting on
+ * `isReduceMotionEnabled()`. That query is asynchronous and can be slow, and
+ * gating the first frame on it meant content sat at `opacity: 0` until it
+ * resolved — invisible for as long as the OS took to answer, and indefinitely
+ * if it never did. Reduce-motion instead snaps to the final values as soon as
+ * it reports back, which is sooner than the animation finishes in practice.
  */
 export default function Reveal({ children, index = 0, testID, style }: RevealProps) {
-  const [reduceMotion, setReduceMotion] = useState<boolean | null>(null)
   const progress = useRef(new Animated.Value(0)).current
 
   useEffect(() => {
-    let active = true
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then(enabled => { if (active) setReduceMotion(enabled) })
-      .catch(() => { if (active) setReduceMotion(false) })
-    return () => { active = false }
-  }, [])
-
-  useEffect(() => {
-    if (reduceMotion === null) return
-    if (reduceMotion) { progress.setValue(1); return }
     const animation = Animated.timing(progress, {
       toValue: 1,
       duration: DURATION,
@@ -46,7 +40,17 @@ export default function Reveal({ children, index = 0, testID, style }: RevealPro
     })
     animation.start()
     return () => animation.stop()
-  }, [reduceMotion, index, progress])
+  }, [index, progress])
+
+  useEffect(() => {
+    let active = true
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(enabled => {
+        if (active && enabled) progress.setValue(1)
+      })
+      .catch(() => {})
+    return () => { active = false }
+  }, [progress])
 
   return (
     <Animated.View

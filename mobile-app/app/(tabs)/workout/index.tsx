@@ -5,7 +5,7 @@ import { useWorkoutPlan } from '../../../src/hooks/useWorkoutPlan'
 import { WORKOUT_MODES, MODE_LABELS } from '../../../src/data/programs'
 import { GOALS, GOAL_META } from '../../../src/data/variations'
 import { DAY_LABELS } from '../../../src/data/workouts'
-import { SPLITS, SPLIT_META, isSplitRestDay } from '../../../src/data/splits'
+import { SPLITS, SPLIT_META, isSplitRestDay, getDayLabel } from '../../../src/data/splits'
 import { useWorkoutSplit } from '../../../src/hooks/useWorkoutSplit'
 import Screen from '../../../src/components/ui/Screen'
 import Card from '../../../src/components/ui/Card'
@@ -83,9 +83,7 @@ export default function WorkoutScreen() {
 
       <SectionHeader title={`Days · ${META[split]?.label ?? 'Full Body'}`} />
       {WEEK_DAYS.map((day, i) => {
-        const label = split === SPLITS.FULL_BODY
-          ? DAY_LABELS[day as keyof typeof DAY_LABELS]
-          : META[split]?.dayLabels?.[day]
+        const label = getDayLabel(split, day)
         const isRest = isSplitRestDay(split, day)
         return (
           <Reveal key={day} index={i} style={{ marginBottom: SPACING.sm }}>

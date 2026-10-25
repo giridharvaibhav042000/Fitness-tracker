@@ -1,4 +1,4 @@
-import { SPLITS, SPLIT_META, SPLIT_DATA, isSplitRestDay } from '../splits'
+import { SPLITS, SPLIT_META, SPLIT_DATA, isSplitRestDay, getDayLabel } from '../splits'
 
 const KEY = SPLITS.AESTHETIC
 
@@ -141,6 +141,25 @@ describe('Lean Aesthetic 5-day split', () => {
       const indexes = daysTraining(MUSCLE_GROUPS[group]).map(d => TRAINING_DAYS.indexOf(d))
       const adjacent = indexes.some((v, i) => i > 0 && v - indexes[i - 1] === 1)
       expect(adjacent).toBe(false)
+    })
+  })
+
+  describe('day labels', () => {
+    it('labels each training day from the split, not from Full Body', () => {
+      // The day screen hardcoded the Full Body labels, so every split showed
+      // "Full Body B - Deadlift + Vertical Pull" above its own exercises.
+      for (const day of TRAINING_DAYS) {
+        expect(getDayLabel(KEY, day)).toBe(META[KEY].dayLabels[day])
+        expect(getDayLabel(KEY, day)).not.toMatch(/full body/i)
+      }
+    })
+
+    it('still labels Full Body days from the base week', () => {
+      expect(getDayLabel(SPLITS.FULL_BODY, 'tuesday')).toMatch(/full body/i)
+    })
+
+    it('falls back to the day name for an unknown split', () => {
+      expect(getDayLabel('nope', 'tuesday')).toBeTruthy()
     })
   })
 

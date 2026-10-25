@@ -1,4 +1,4 @@
-import { WORKOUT_DATA } from './workouts'
+import { WORKOUT_DATA, DAY_LABELS } from './workouts'
 
 // ─── Shared cali snippets reused across splits ────────────────────────────────
 const PUSH_CALI = [
@@ -1055,6 +1055,18 @@ export const SPLIT_DATA = {
 
     sunday: { gym: [], cali: [], cardio: { type: 'Rest Day', duration: '20-30 min', details: 'Light walk only', youtube: '' } },
   },
+}
+
+/**
+ * The label for one day of a split.
+ *
+ * Full Body keeps its labels in WORKOUT_DATA/DAY_LABELS; every other split
+ * carries them in SPLIT_META. Both screens that show a day label go through
+ * here, so they cannot drift apart again.
+ */
+export function getDayLabel(split, day) {
+  if (!split || split === SPLITS.FULL_BODY) return DAY_LABELS[day] ?? day
+  return SPLIT_META[split]?.dayLabels?.[day] ?? DAY_LABELS[day] ?? day
 }
 
 export function isSplitRestDay(split, day) {
