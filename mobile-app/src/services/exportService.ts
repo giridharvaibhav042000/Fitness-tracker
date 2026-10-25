@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import * as FileSystem from 'expo-file-system'
+import { File, Paths } from 'expo-file-system'
 import * as Sharing from 'expo-sharing'
 
 export async function buildExportData({ from, to, include }: { from: string; to: string; include: Record<string, boolean> }) {
@@ -28,7 +28,11 @@ export async function buildExportData({ from, to, include }: { from: string; to:
 
 export async function shareExport(data: object, from: string, to: string) {
   const json = JSON.stringify(data, null, 2)
-  const path = FileSystem.documentDirectory + `fitness-export-${from}-to-${to}.json`
-  await FileSystem.writeAsStringAsync(path, json, { encoding: FileSystem.EncodingType.UTF8 })
-  await Sharing.shareAsync(path, { mimeType: 'application/json', dialogTitle: 'Export Fitness Data' })
+  // expo-file-system 19 replaced documentDirectory/writeAsStringAsync with the
+  // File/Paths classes. write() is synchronous and creates the file if needed.
+  const file = new File(Paths.document, `fitness-export-${from}-to-${to}.json`)
+  if (file.exists) file.delete()
+  file.create()
+  file.write(json)
+  await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Export Fitness Data' })
 }
